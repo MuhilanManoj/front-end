@@ -1,0 +1,25 @@
+{
+  "skills": {
+    "code-review": {
+      "enabled": true,
+      "description": "Expert code reviewer for React, TypeScript, and Tailwind CSS. Reviews code quality, security, performance, and adherence to Unwita frontend template standards.",
+      "autoReview": false
+    }
+  },
+  "permissions": {
+    "allow": [
+      "Bash(npm install)",
+      "Bash(npm run dev)",
+      "Bash(npm run build)",
+      "Bash(npm run typecheck)",
+      "Bash(npm run lint)",
+      "Bash(npm run test)",
+      "Bash(npm run test:*)",
+      "Bash(npm run generate-api)",
+      "Bash(git status)",
+      "Bash(git diff)",
+      "Bash(git log)"
+    ],
+    "deny": []
+  }
+}

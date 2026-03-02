@@ -1,0 +1,14 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema",
+  "version": "1.0.0",
+  "description": "Role-based access control policy. Add your resources and roles here.",
+
+  "dashboard": {
+    "read": { "roles": ["admin", "user", "viewer"] }
+  },
+
+  "profile": {
+    "read":   { "roles": ["admin", "user", "viewer"] },
+    "update": { "roles": ["admin", "user"] }
+  }
+}

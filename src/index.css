@@ -1,0 +1,154 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ─── Utilities ─────────────────────────────────────────────────────── */
+@layer utilities {
+  .hide-number-arrows { -moz-appearance: textfield; }
+  .hide-number-arrows::-webkit-outer-spin-button,
+  .hide-number-arrows::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+
+  .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
+  .scrollbar-hide::-webkit-scrollbar { display: none; }
+}
+
+/* ─── CSS Variables ──────────────────────────────────────────────────
+ *
+ *  HOW TO BRAND THIS TEMPLATE:
+ *  1. Change --primary to your brand color (HSL format)
+ *  2. Change --color-* semantic tokens if needed
+ *  3. That's it — all components and utilities pick up automatically.
+ *
+ * ─────────────────────────────────────────────────────────────────── */
+@layer base {
+  :root {
+    /* ── Layout & surfaces ── */
+    --background:          0 0% 98%;
+    --foreground:          222 47% 11%;
+    --card:                0 0% 100%;
+    --card-foreground:     222 47% 11%;
+    --popover:             0 0% 100%;
+    --popover-foreground:  222 47% 11%;
+
+    /* ── Brand primary — CHANGE THIS to your color ── */
+    --primary:             221 83% 53%;   /* Default: blue-600 equivalent */
+    --primary-foreground:  0 0% 100%;
+
+    /* ── Neutral secondary / muted ── */
+    --secondary:           210 17% 95%;
+    --secondary-foreground:222 47% 11%;
+    --muted:               210 17% 95%;
+    --muted-foreground:    215 16% 47%;
+    --accent:              210 17% 95%;
+    --accent-foreground:   222 47% 11%;
+
+    /* ── Destructive ── */
+    --destructive:         0 84% 60%;
+    --destructive-foreground: 0 0% 100%;
+
+    /* ── Border / input / ring ── */
+    --border:              214 32% 91%;
+    --input:               214 32% 91%;
+    --ring:                221 83% 53%;
+
+    /* ── Border radius ── */
+    --radius:              0.5rem;
+
+    /* ── Semantic status tokens ── */
+    --color-success:           160 84% 39%;
+    --color-success-foreground:0 0% 100%;
+    --color-success-subtle:    160 84% 95%;
+
+    --color-warning:           38 92% 50%;
+    --color-warning-foreground:0 0% 0%;
+    --color-warning-subtle:    38 92% 95%;
+
+    --color-error:             0 84% 60%;
+    --color-error-foreground:  0 0% 100%;
+    --color-error-subtle:      0 84% 96%;
+  }
+
+  .dark {
+    --background:          222 47% 11%;
+    --foreground:          210 40% 98%;
+    --card:                222 47% 11%;
+    --card-foreground:     210 40% 98%;
+    --popover:             222 47% 11%;
+    --popover-foreground:  210 40% 98%;
+    --primary:             221 83% 53%;
+    --primary-foreground:  0 0% 100%;
+    --secondary:           217 33% 17%;
+    --secondary-foreground:210 40% 98%;
+    --muted:               217 33% 17%;
+    --muted-foreground:    215 20% 65%;
+    --accent:              217 33% 17%;
+    --accent-foreground:   210 40% 98%;
+    --destructive:         0 63% 31%;
+    --destructive-foreground: 210 40% 98%;
+    --border:              217 33% 17%;
+    --input:               217 33% 17%;
+    --ring:                221 83% 53%;
+  }
+}
+
+/* ─── Base element styles ────────────────────────────────────────── */
+@layer base {
+  * { @apply border-border; }
+  body {
+    @apply bg-background text-foreground font-sans;
+    font-feature-settings: "rlig" 1, "calt" 1;
+  }
+  h1    { @apply text-4xl font-bold tracking-tight; }
+  h2    { @apply text-2xl font-semibold tracking-tight; }
+  h3    { @apply text-lg font-semibold; }
+  p     { @apply text-base leading-7; }
+  small { @apply text-sm text-muted-foreground; }
+}
+
+/* ─── Component utilities ────────────────────────────────────────────
+ *
+ *  .gradient-header and .gradient-primary use --primary so they
+ *  automatically follow your brand color.
+ *
+ * ─────────────────────────────────────────────────────────────────── */
+@layer components {
+  /* Navbar / footer header gradient — driven by --primary */
+  .gradient-header {
+    background: linear-gradient(
+      to right,
+      hsl(var(--primary) / 0.95) 0%,
+      hsl(var(--primary)) 50%,
+      hsl(var(--primary) / 0.9) 100%
+    );
+  }
+
+  /* Button / card accent gradient */
+  .gradient-primary {
+    background: linear-gradient(
+      135deg,
+      hsl(var(--primary)) 0%,
+      hsl(var(--primary) / 0.85) 100%
+    );
+  }
+
+  /* Subtle dot-pattern page background */
+  .bg-pattern-dots {
+    background-image: radial-gradient(
+      circle at 1px 1px,
+      hsl(var(--border) / 0.6) 1px,
+      transparent 0
+    );
+    background-size: 20px 20px;
+  }
+
+  /* Glass morphism */
+  .glass-effect { @apply backdrop-blur-md bg-white/80; }
+}
+
+/* ─── Toast loading animation ────────────────────────────────────── */
+@keyframes toast-loading {
+  0%   { width: 0%;  margin-left: 0%; }
+  50%  { width: 60%; margin-left: 20%; }
+  100% { width: 0%;  margin-left: 100%; }
+}
+.toast-loading-bar { animation: toast-loading 1.5s ease-in-out infinite; }
