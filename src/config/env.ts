@@ -38,7 +38,20 @@ if (!parsed.success) {
 export const env = parsed.data
 
 export const isDev = import.meta.env.DEV
-export const isAuthBypassed = env.VITE_BYPASS_AUTH
+
+// ─── Security: Prevent auth bypass in production ─────────────────────────────
+// If VITE_BYPASS_AUTH is enabled in production, throw an error at build/runtime
+const isBypassRequested = env.VITE_BYPASS_AUTH
+
+if (import.meta.env.PROD && isBypassRequested) {
+  throw new Error(
+    'SECURITY ERROR: VITE_BYPASS_AUTH cannot be enabled in production. ' +
+    'This is a critical security vulnerability. ' +
+    'Disable VITE_BYPASS_AUTH in your environment variables.'
+  )
+}
+
+export const isAuthBypassed = isDev && isBypassRequested
 export const isUsingMockApi = env.VITE_USE_MOCK_API
 
 export const apiBaseUrl = env.VITE_USE_MOCK_API

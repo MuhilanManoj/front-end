@@ -4,9 +4,44 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <!-- Update app name below -->
+
+    <!-- ─── Security Headers & Meta Tags ───────────────────────────────────────────
+         Protect against XSS, clickjacking, and other security vulnerabilities.
+         Note: For production, configure these headers server-side (nginx, AWS, etc.)
+    ────────────────────────────────────────────────────────────────────────────── -->
+
+    <!-- Content Security Policy - Controls what resources can be loaded -->
+    <meta http-equiv="Content-Security-Policy" content="
+      default-src 'self';
+      script-src 'self' 'unsafe-inline' 'unsafe-eval';
+      style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;
+      font-src 'self' https://fonts.gstatic.com https://fonts.googleapis.com;
+      img-src 'self' data: https: http:;
+      connect-src 'self' https://*.supabase.co;
+      frame-ancestors 'none';
+    ">
+
+    <!-- Prevent MIME type sniffing -->
+    <meta http-equiv="X-Content-Type-Options" content="nosniff" />
+
+    <!-- Prevent clickjacking - Deny all framing -->
+    <meta http-equiv="X-Frame-Options" content="DENY" />
+
+    <!-- Enable XSS filter (legacy browsers) -->
+    <meta http-equiv="X-XSS-Protection" content="1; mode=block" />
+
+    <!-- Referrer Policy - Control what information is sent in Referer header -->
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+
+    <!-- Permissions Policy - Control which browser features can be used -->
+    <meta http-equiv="Permissions-Policy" content="camera=(), microphone=(), geolocation=()" />
+
+    <!-- ─── App Metadata ─────────────────────────────────────────────────────────── -->
     <title>My App</title>
-    <!-- Inter & JetBrains Mono fonts -->
+    <meta name="description" content="Your app description here" />
+    <meta name="theme-color" content="#000000" />
+
+    <!-- ─── Fonts ────────────────────────────────────────────────────────────────── -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />

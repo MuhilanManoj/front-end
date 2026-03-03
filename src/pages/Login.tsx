@@ -43,7 +43,7 @@ export function Login() {
           return;
         }
 
-        await updateRole(roleFromApi as UserRole, statesFromApi || []);
+        updateRole(roleFromApi as UserRole, statesFromApi || []);
         navigate('/dashboard');
       }
     } catch {

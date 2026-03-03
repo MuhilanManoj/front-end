@@ -1,17 +1,18 @@
 import { apiBaseUrl, isDev } from '@/config/env'
-import { tokenManager } from '@/services/auth/tokenManager'
+import { tokenManager, AuthError } from '@/services/auth/tokenManager'
 import type { HttpRequest, HttpResponse } from './types'
 
 type FetchOptions = {
   authToken?: string | null
-  useAuth?: boolean // New option to control whether to use auth
+  useAuth?: boolean // Control whether to use auth
+  signal?: AbortSignal // Allow request cancellation
 }
 
 export async function httpFetch<T>(
   req: HttpRequest,
   opts: FetchOptions = {},
 ): Promise<HttpResponse<T>> {
-  const { authToken, useAuth = true } = opts
+  const { authToken, useAuth = true, signal } = opts
 
   const url = req.url.startsWith('http') ? req.url : `${apiBaseUrl}${req.url}`
   const headers: Record<string, string> = {
@@ -30,6 +31,13 @@ export async function httpFetch<T>(
         const accessToken = await tokenManager.getAccessToken()
         headers['Authorization'] = `Bearer ${accessToken}`
       } catch (error) {
+        // Handle AuthError specifically
+        if (error instanceof AuthError) {
+          // Trigger logout but don't await it (let it happen in background)
+          tokenManager.forceLogout().catch(err =>
+            console.error('Logout failed:', err)
+          )
+        }
         console.error('Failed to get auth token:', error)
         // Continue without auth header - API will return 401 if needed
       }
@@ -41,6 +49,7 @@ export async function httpFetch<T>(
     method: req.method,
     headers,
     body: req.body ? JSON.stringify(req.body) : undefined,
+    signal, // Pass the abort signal for cancellation support
   })
 
   const contentType = res.headers.get('content-type') || ''
@@ -67,7 +76,10 @@ export async function httpFetch<T>(
 
     // Handle 401 Unauthorized specifically
     if (res.status === 401) {
-      await tokenManager.forceLogout()
+      // Trigger logout but don't await it (let it happen in background)
+      tokenManager.forceLogout().catch(err =>
+        console.error('Logout failed:', err)
+      )
     }
 
     throw new Error(message as string)

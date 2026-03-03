@@ -9,6 +9,33 @@ export default defineConfig({
       "@": path.resolve(__dirname, "./src"),
     },
   },
+
+  // ─── Development Server Configuration ───────────────────────────────────────
+  server: {
+    port: 3000,
+    strictPort: true,
+    headers: {
+      // Security headers for development server
+      'X-Content-Type-Options': 'nosniff',
+      'X-Frame-Options': 'DENY',
+      'X-XSS-Protection': '1; mode=block',
+      'Referrer-Policy': 'strict-origin-when-cross-origin',
+    }
+  },
+
+  // ─── Preview Server Configuration ────────────────────────────────────────────
+  preview: {
+    port: 4173,
+    strictPort: true,
+    headers: {
+      // Security headers for preview server (production-like)
+      'X-Content-Type-Options': 'nosniff',
+      'X-Frame-Options': 'DENY',
+      'X-XSS-Protection': '1; mode=block',
+      'Referrer-Policy': 'strict-origin-when-cross-origin',
+      'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
+    }
+  },
   build: {
     chunkSizeWarningLimit: 1000,
     rollupOptions: {

@@ -8,13 +8,53 @@ import { API_CONSTANTS } from '@/constants/timing';
 // ─── Sanitization ────────────────────────────────────────────────────
 
 /**
- * Removes control characters and trims whitespace.
- * Safe for any text field before storing.
+ * Sanitizes text input by:
+ * 1. Removing control characters (except newlines and tabs)
+ * 2. Escaping HTML entities to prevent XSS
+ * 3. Trimming whitespace
+ *
+ * Safe for any text field before sending to API.
+ *
+ * @example
+ * sanitizeTextInput('<script>alert("xss")</script>')
+ * // Returns: '&lt;script&gt;alert("xss")&lt;/script&gt;'
+ *
+ * @param text - The raw user input
+ * @returns Sanitized text safe for display and API calls
  */
 export const sanitizeTextInput = (text: string): string => {
   if (!text || typeof text !== 'string') return '';
+
+  // Remove dangerous control characters (but keep \n, \r, \t)
   // eslint-disable-next-line no-control-regex
-  return text.replace(/[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/g, '').trim();
+  let sanitized = text.replace(/[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/g, '');
+
+  // Escape HTML entities to prevent XSS attacks
+  const htmlEscapeMap: Record<string, string> = {
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#x27;',
+    '/': '&#x2F;',
+  };
+
+  sanitized = sanitized.replace(/[&<>"'/]/g, (char) => htmlEscapeMap[char]);
+
+  return sanitized.trim();
+};
+
+/**
+ * Strips all HTML tags from text.
+ * Use this when you want to completely remove HTML markup.
+ *
+ * @example
+ * stripHtmlTags('<p>Hello <b>World</b></p>')
+ * // Returns: 'Hello World'
+ */
+export const stripHtmlTags = (text: string): string => {
+  if (!text || typeof text !== 'string') return '';
+  return text.replace(/<[^>]*>/g, '').trim();
 };
 
 // ─── Common validation patterns ──────────────────────────────────────

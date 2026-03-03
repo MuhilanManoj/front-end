@@ -1,5 +1,16 @@
 import { supabase } from './authClient';
 
+// ─── Custom Authentication Error Types ────────────────────────────────────────
+export class AuthError extends Error {
+  constructor(
+    message: string,
+    public code: 'TOKEN_REFRESH_FAILED' | 'NO_SESSION' | 'SESSION_RETRIEVAL_FAILED' | 'TOKEN_EXPIRED'
+  ) {
+    super(message);
+    this.name = 'AuthError';
+  }
+}
+
 export interface TokenInfo {
   token: string;
   expiresAt: number;
@@ -27,7 +38,7 @@ export class TokenManager {
 
   /**
    * Gets the current access token from Supabase session
-   * Throws an error if no valid session exists (forces proper authentication flow)
+   * Throws an AuthError if no valid session exists (forces proper authentication flow)
    */
   public async getAccessToken(): Promise<string> {
     try {
@@ -35,11 +46,17 @@ export class TokenManager {
       const { data: { session }, error } = await supabase?.auth.getSession() || { data: { session: null }, error: null };
 
       if (error) {
-        throw new Error(`Session retrieval failed: ${error.message}`);
+        throw new AuthError(
+          `Session retrieval failed: ${error.message}`,
+          'SESSION_RETRIEVAL_FAILED'
+        );
       }
 
       if (!session || !session.access_token) {
-        throw new Error('No active authentication session found. Please log in again.');
+        throw new AuthError(
+          'No active authentication session found. Please log in again.',
+          'NO_SESSION'
+        );
       }
 
       // Check if token is about to expire (within 5 minutes)
@@ -51,15 +68,24 @@ export class TokenManager {
         console.warn('Token expires soon, attempting refresh');
         const refreshedToken = await this.refreshToken();
         if (!refreshedToken) {
-          throw new Error('Token refresh failed. Please log in again.');
+          throw new AuthError(
+            'Token refresh failed. Please log in again.',
+            'TOKEN_REFRESH_FAILED'
+          );
         }
         return refreshedToken;
       }
 
       return session.access_token;
     } catch (error) {
+      if (error instanceof AuthError) {
+        throw error; // Re-throw AuthErrors as-is
+      }
       console.error('Token retrieval failed:', error);
-      throw new Error('Authentication failed. Please log in again.');
+      throw new AuthError(
+        'Authentication failed. Please log in again.',
+        'TOKEN_EXPIRED'
+      );
     }
   }
 
@@ -69,11 +95,7 @@ export class TokenManager {
   private async refreshToken(): Promise<string> {
     // Prevent multiple simultaneous refresh attempts
     if (this.tokenRefreshPromise) {
-      const result = await this.tokenRefreshPromise;
-      if (!result) {
-        throw new Error('Token refresh failed');
-      }
-      return result;
+      return this.tokenRefreshPromise;
     }
 
     this.tokenRefreshPromise = this.performTokenRefresh();
@@ -81,7 +103,10 @@ export class TokenManager {
     try {
       const token = await this.tokenRefreshPromise;
       if (!token) {
-        throw new Error('Token refresh failed');
+        throw new AuthError(
+          'Token refresh failed',
+          'TOKEN_REFRESH_FAILED'
+        );
       }
       return token;
     } finally {
@@ -94,19 +119,31 @@ export class TokenManager {
       const { data, error } = await supabase?.auth.refreshSession() || { data: { session: null }, error: null };
 
       if (error) {
-        throw new Error(`Token refresh failed: ${error.message}`);
+        throw new AuthError(
+          `Token refresh failed: ${error.message}`,
+          'TOKEN_REFRESH_FAILED'
+        );
       }
 
       if (!data.session?.access_token) {
-        throw new Error('No access token after refresh');
+        throw new AuthError(
+          'No access token after refresh',
+          'TOKEN_REFRESH_FAILED'
+        );
       }
 
       return data.session.access_token;
     } catch (error) {
       console.error('Token refresh failed:', error);
-      // Force logout on refresh failure
-      await this.forceLogout();
-      return null;
+      // Don't redirect here - let the calling code handle the redirect
+      // This prevents race conditions with React state updates
+      if (error instanceof AuthError) {
+        throw error;
+      }
+      throw new AuthError(
+        'Token refresh failed due to an unexpected error',
+        'TOKEN_REFRESH_FAILED'
+      );
     }
   }
 

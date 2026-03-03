@@ -4,9 +4,25 @@
  * Provides ability context throughout the React component tree.
  * Uses the official @casl/react library for React integration.
  *
+ * ─── SEPARATION OF CONCERNS ─────────────────────────────────────────────────
+ *
+ * This context handles AUTHORIZATION (what CAN the user do?).
+ * AuthContext handles AUTHENTICATION (is the user logged in?).
+ *
+ * - AuthContext provides: user, loading, isAuthenticated, supabase
+ * - AbilityContext provides: ability, role, userStates, can(), cannot()
+ *
  * Role is ALWAYS read from the Supabase JWT session (app_metadata.role).
  * The JWT is cryptographically signed — cannot be tampered with client-side.
  * No role is stored in sessionStorage/localStorage to prevent tampering.
+ *
+ * ─── AUTHORIZATION FLOW ─────────────────────────────────────────────────────
+ *
+ * 1. User logs in → Supabase fires SIGNED_IN event
+ * 2. AuthContext updates user, loading, isAuthenticated
+ * 3. AbilityContext reads role from user.app_metadata.role
+ * 4. AbilityContext updates ability, role, userStates
+ * 5. Components re-render with new permissions
  */
 
 import { createContext, useContext, useState, useEffect, useMemo, useCallback, ReactNode } from 'react';
@@ -78,10 +94,10 @@ export function AbilityProvider({ children }: AbilityProviderProps) {
         if (supabase) {
           const { data: { session } } = await supabase.auth.getSession();
           if (session?.user) {
-            const roleFromJwt = session.user.app_metadata?.role as UserRole | undefined;
-            const statesFromJwt = session.user.app_metadata?.states as string[] | undefined;
+            const roleFromJwt = extractRoleFromUser(session.user);
+            const statesFromJwt = extractStatesFromUser(session.user);
             if (roleFromJwt) {
-              applyRole(roleFromJwt, statesFromJwt || []);
+              applyRole(roleFromJwt, statesFromJwt);
             }
           }
         }
@@ -102,9 +118,9 @@ export function AbilityProvider({ children }: AbilityProviderProps) {
     }
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
       if (session?.user) {
-        const newRole = session.user.app_metadata?.role as UserRole | undefined;
-        const newStates = session.user.app_metadata?.states as string[] | undefined;
-        applyRole(newRole || null, newStates || []);
+        const newRole = extractRoleFromUser(session.user);
+        const newStates = extractStatesFromUser(session.user);
+        applyRole(newRole, newStates);
       } else {
         applyRole(null);
       }
@@ -114,11 +130,9 @@ export function AbilityProvider({ children }: AbilityProviderProps) {
   }, [applyRole]);
 
   // Function to update role and states (called after login — reads from the fresh session)
-  const updateRole = useCallback((newRole: UserRole, states?: string[]): Promise<void> => {
-    return new Promise((resolve) => {
-      applyRole(newRole, states);
-      setTimeout(resolve, 0);
-    });
+  // This is now synchronous - no need for setTimeout
+  const updateRole = useCallback((newRole: UserRole, states?: string[]): void => {
+    applyRole(newRole, states);
   }, [applyRole]);
 
   // Function to clear role (called after logout)
@@ -156,7 +170,7 @@ interface AbilityContextExtendedValue {
   userStates: string[];
   isLoading: boolean;
   roleError: string | null;
-  updateRole: (role: UserRole, states?: string[]) => Promise<void>;
+  updateRole: (role: UserRole, states?: string[]) => void;
   clearRole: () => void;
 }
 
@@ -166,9 +180,48 @@ const AbilityContextExtended = createContext<AbilityContextExtendedValue>({
   userStates: [],
   isLoading: true,
   roleError: null,
-  updateRole: () => Promise.resolve(),
-  clearRole: () => {}
+  updateRole: () => {}, // No-op
+  clearRole: () => {}   // No-op
 });
+
+// ============================================================================
+// UTILITIES
+// ============================================================================
+
+/**
+ * Extracts role from Supabase user metadata.
+ * This is the SINGLE SOURCE OF TRUTH for role extraction.
+ *
+ * @param user - Supabase user object
+ * @returns The user's role or null if not found
+ */
+export const extractRoleFromUser = (user: { app_metadata?: Record<string, unknown> } | null): UserRole | null => {
+  if (!user?.app_metadata?.role) return null;
+  const role = user.app_metadata.role as UserRole;
+  // Validate that it's a known role
+  const validRoles: UserRole[] = ['admin', 'user', 'viewer'];
+  return validRoles.includes(role) ? role : null;
+};
+
+/**
+ * Extracts states from Supabase user metadata.
+ *
+ * @param user - Supabase user object
+ * @returns Array of state codes or empty array
+ */
+export const extractStatesFromUser = (user: { app_metadata?: Record<string, unknown> } | null): string[] => {
+  if (!user?.app_metadata?.states) return [];
+  const states = user.app_metadata.states;
+
+  // Handle different formats: "ALL", string[], or undefined
+  if (typeof states === 'string' && states.toUpperCase() === 'ALL') {
+    return ['ALL'];
+  }
+  if (Array.isArray(states)) {
+    return states as string[];
+  }
+  return [];
+};
 
 // ============================================================================
 // HOOKS
