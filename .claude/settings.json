@@ -16,8 +16,7 @@
       "Bash(npm run lint)",
       "Bash(npm run test)",
       "Bash(npm run test:*)",
-      "Bash(npm run generate-api)",
-      "Bash(git status)",
+"Bash(git status)",
       "Bash(git diff)",
       "Bash(git log)"
     ],

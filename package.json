@@ -12,8 +12,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
-    "test:ui": "vitest --ui",
-    "generate-api": "echo 'Set VITE_API_SPEC_URL in .env, then run: openapi-generator-cli generate -g typescript-axios -i $VITE_API_SPEC_URL -o ./src/generated/api --skip-validate-spec --additional-properties=withInterfaces=true,npmName=@app/api,supportsES6=true,typescriptThreePlus=true'"
+    "test:ui": "vitest --ui"
   },
   "dependencies": {
     "@radix-ui/react-dialog": "^1.1.6",

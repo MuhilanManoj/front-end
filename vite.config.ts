@@ -75,6 +75,5 @@ export default defineConfig({
   },
   optimizeDeps: {
     include: ['react', 'react-dom', 'react-router-dom', 'react-hot-toast', 'axios', 'date-fns', 'lucide-react', '@supabase/supabase-js', 'zod'],
-    exclude: ['@openapitools/openapi-generator-cli']
   }
 });
