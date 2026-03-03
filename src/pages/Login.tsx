@@ -8,7 +8,7 @@ import { Label } from '@/components/ui/label';
 import { Alert } from '@/components/ui/alert';
 import { Footer } from '@/components/layout/Footer';
 import { supabase } from '@/services/auth/authClient';
-import { useAbility, type UserRole } from '@/config/casl';
+import { validateEmail } from '@/lib/validation';
 import { APP_CONFIG } from '@/config/app';
 
 export function Login() {
@@ -18,14 +18,13 @@ export function Login() {
   const [error, setError] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const navigate = useNavigate();
-  const { updateRole } = useAbility();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
 
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailRegex.test(email)) { setError('Please enter a valid email address'); return; }
+    const { isValid: emailValid, error: emailError } = validateEmail(email);
+    if (!emailValid) { setError(emailError!); return; }
     if (!password || password.length < 6) { setError('Password must be at least 6 characters'); return; }
     if (!supabase) { setError('Authentication service is not available'); return; }
 
@@ -35,15 +34,6 @@ export function Login() {
       if (authError) { setError(authError.message || 'Login failed'); return; }
 
       if (data.user) {
-        const roleFromApi = data.user.app_metadata?.role;
-        const statesFromApi = data.user.app_metadata?.states as string[] | undefined;
-
-        if (!roleFromApi) {
-          setError('Your account has no role assigned. Please contact your administrator.');
-          return;
-        }
-
-        updateRole(roleFromApi as UserRole, statesFromApi || []);
         navigate('/dashboard');
       }
     } catch {

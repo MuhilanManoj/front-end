@@ -1,54 +1,39 @@
-import { useState, useMemo } from 'react';
+import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { ChevronDown, User, LogOut, Menu } from 'lucide-react';
-import toast from 'react-hot-toast';
-import { useFeatures } from 'flagged';
+import { showToast } from '@/lib/toastUtils';
 import { Button } from '@/components/ui/button';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { useAuth } from '@/services/auth/useAuth';
 import { signOut } from '@/services/auth/session';
-import { useAbility, type Actions, type Subjects } from '@/config/casl';
 import { APP_CONFIG } from '@/config/app';
 
 // ─── Navigation item types ───────────────────────────────────────────
 type NavSubItem = {
   name: string;
   path: string;
-  requiredAction?: Actions;
-  requiredSubject?: Subjects;
-  featureFlag?: string;
 };
 
 type NavItem = {
   name: string;
   path: string;
-  requiredAction?: Actions;
-  requiredSubject?: Subjects;
   dropdown?: NavSubItem[];
-  excludeRoles?: string[];
-  featureFlag?: string;
 };
 
 // ─── Navigation items ────────────────────────────────────────────────
-// Add your nav items here. Use requiredAction/requiredSubject to gate
-// items behind CASL permissions. Use featureFlag to gate behind flags.
+// Add your nav items here.
 const NAV_ITEMS: NavItem[] = [
   {
     name: 'Dashboard',
     path: '/dashboard',
-    requiredAction: 'read',
-    requiredSubject: 'Dashboard',
   },
   // Example with dropdown:
   // {
   //   name: 'Orders',
   //   path: '/orders',
-  //   requiredAction: 'read',
-  //   requiredSubject: 'Order',
-  //   featureFlag: 'orders',
   //   dropdown: [
-  //     { name: 'All Orders', path: '/orders', requiredAction: 'read', requiredSubject: 'Order' },
-  //     { name: 'Reports', path: '/orders/reports', requiredAction: 'read', requiredSubject: 'Report' },
+  //     { name: 'All Orders', path: '/orders' },
+  //     { name: 'Reports', path: '/orders/reports' },
   //   ],
   // },
 ];
@@ -60,30 +45,6 @@ export function Navbar() {
   const location = useLocation();
   const navigate = useNavigate();
   const { user, loading } = useAuth();
-  const { can, isLoading: permissionsLoading, role, clearRole } = useAbility();
-  const features = useFeatures() as Record<string, boolean>;
-
-  const isFeatureEnabled = (flag?: string) => !flag || !!features[flag];
-
-  const navItems = useMemo(() => {
-    if (permissionsLoading || !role) return NAV_ITEMS;
-    return NAV_ITEMS.map(item => {
-      if (!isFeatureEnabled(item.featureFlag)) return null;
-      if (item.excludeRoles?.includes(role)) return null;
-      if (item.dropdown) {
-        const filtered = item.dropdown.filter(sub => {
-          if (!isFeatureEnabled(sub.featureFlag)) return false;
-          if (!sub.requiredAction || !sub.requiredSubject) return true;
-          return can(sub.requiredAction, sub.requiredSubject);
-        });
-        if (filtered.length === 0) return null;
-        return { ...item, dropdown: filtered };
-      }
-      if (!item.requiredAction || !item.requiredSubject) return item;
-      if (!can(item.requiredAction, item.requiredSubject)) return null;
-      return item;
-    }).filter(Boolean) as NavItem[];
-  }, [can, permissionsLoading, role, features]);
 
   const isActive = (path: string) => location.pathname === path || location.pathname.startsWith(path + '/');
   const isDropdownActive = (item: NavItem) => item.dropdown?.some(sub => location.pathname.startsWith(sub.path)) ?? false;
@@ -93,16 +54,8 @@ export function Navbar() {
     setIsLoggingOut(true);
     try {
       await signOut();
-      clearRole();
-      toast.success('Logged out successfully', { duration: 2000 });
+      showToast.success('Logged out successfully');
       navigate('/login');
-    } catch {
-      clearRole();
-      const keys = Object.keys(localStorage).filter(k => k.startsWith('sb-') || k.includes('supabase'));
-      keys.forEach(k => localStorage.removeItem(k));
-      toast.dismiss();
-      toast.success('Logged out successfully', { duration: 2000 });
-      setTimeout(() => { window.location.href = '/login'; }, 500);
     } finally {
       setIsLoggingOut(false);
     }
@@ -150,7 +103,7 @@ export function Navbar() {
 
         {/* Desktop nav */}
         <div className="hidden md:flex items-center space-x-1 flex-1 justify-center">
-          {navItems.map(item => {
+          {NAV_ITEMS.map(item => {
             if (item.dropdown && item.dropdown.length === 1) {
               const single = item.dropdown[0];
               return (
@@ -235,7 +188,7 @@ export function Navbar() {
       {isMobileMenuOpen && (
         <div className="fixed top-16 left-0 right-0 md:hidden gradient-header border-t border-white/10 shadow-lg z-40">
           <div className="px-4 py-3 space-y-1">
-            {navItems.map(item =>
+            {NAV_ITEMS.map(item =>
               item.dropdown ? (
                 <div key={item.name} className="space-y-1">
                   <div className="px-3 py-2 text-xs font-semibold text-white/60 uppercase tracking-wide">{item.name}</div>

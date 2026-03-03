@@ -1,4 +1,5 @@
 import toast from 'react-hot-toast';
+import { TOAST_DURATION } from '@/constants/timing';
 
 /**
  * Standardized toast utility for consistent user feedback across the app.
@@ -10,24 +11,17 @@ import toast from 'react-hot-toast';
  *   showToast.dismiss(id);
  */
 
-const DURATION = {
-  SUCCESS: 4000,
-  ERROR:   6000,
-  WARNING: 5000,
-  INFO:    4000,
-} as const;
-
 export const showToast = {
-  success: (message: string) => toast.success(message, { duration: DURATION.SUCCESS }),
-  error:   (message: string) => toast.error(message,   { duration: DURATION.ERROR }),
-  warning: (message: string) => toast('⚠️ ' + message, { duration: DURATION.WARNING }),
-  info:    (message: string) => toast('ℹ️ ' + message,  { duration: DURATION.INFO }),
-  loading: (message: string) => toast.loading(message, { duration: 0 }),
+  success: (message: string) => toast.success(message, { duration: TOAST_DURATION.SUCCESS }),
+  error:   (message: string) => toast.error(message,   { duration: TOAST_DURATION.ERROR }),
+  warning: (message: string) => toast('⚠️ ' + message, { duration: TOAST_DURATION.WARNING }),
+  info:    (message: string) => toast('ℹ️ ' + message,  { duration: TOAST_DURATION.INFO }),
+  loading: (message: string) => toast.loading(message, { duration: TOAST_DURATION.LOADING }),
   dismiss: (id?: string)     => toast.dismiss(id),
   update:  (id: string, message: string, type: 'success' | 'error' = 'success') => {
     toast.dismiss(id);
-    if (type === 'success') toast.success(message, { duration: DURATION.SUCCESS });
-    else toast.error(message, { duration: DURATION.ERROR });
+    if (type === 'success') toast.success(message, { duration: TOAST_DURATION.SUCCESS });
+    else toast.error(message, { duration: TOAST_DURATION.ERROR });
   },
 };
 
