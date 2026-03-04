@@ -1,4 +1,7 @@
-import { supabase } from './authClient';
+import { supabase } from '@/services/auth/authClient';
+
+const ONE_HOUR_MS = 60 * 60 * 1000;
+const TOKEN_EXPIRY_BUFFER_MS = 5 * 60 * 1000;
 
 // ─── Custom Authentication Error Types ────────────────────────────────────────
 export class AuthError extends Error {
@@ -43,7 +46,9 @@ export class TokenManager {
   public async getAccessToken(): Promise<string> {
     try {
       // Check if there's an active session
-      const { data: { session }, error } = await supabase?.auth.getSession() || { data: { session: null }, error: null };
+      const { data: { session }, error } = supabase
+        ? await supabase.auth.getSession()
+        : { data: { session: null }, error: null };
 
       if (error) {
         throw new AuthError(
@@ -60,11 +65,10 @@ export class TokenManager {
       }
 
       // Check if token is about to expire (within 5 minutes)
-      const expiresAt = session.expires_at ? session.expires_at * 1000 : Date.now() + 3600000; // Convert to milliseconds
-      const now = Date.now();
-      const timeUntilExpiry = expiresAt - now;
+      const expiresAt = session.expires_at ? session.expires_at * 1000 : Date.now() + ONE_HOUR_MS;
+      const timeUntilExpiry = expiresAt - Date.now();
 
-      if (timeUntilExpiry < 5 * 60 * 1000) { // 5 minutes
+      if (timeUntilExpiry < TOKEN_EXPIRY_BUFFER_MS) {
         console.warn('Token expires soon, attempting refresh');
         const refreshedToken = await this.refreshToken();
         if (!refreshedToken) {
@@ -95,7 +99,7 @@ export class TokenManager {
   private async refreshToken(): Promise<string> {
     // Prevent multiple simultaneous refresh attempts
     if (this.tokenRefreshPromise) {
-      return this.tokenRefreshPromise;
+      return this.tokenRefreshPromise as Promise<string>;
     }
 
     this.tokenRefreshPromise = this.performTokenRefresh();
@@ -116,7 +120,9 @@ export class TokenManager {
 
   private async performTokenRefresh(): Promise<string | null> {
     try {
-      const { data, error } = await supabase?.auth.refreshSession() || { data: { session: null }, error: null };
+      const { data, error } = supabase
+        ? await supabase.auth.refreshSession()
+        : { data: { session: null }, error: null };
 
       if (error) {
         throw new AuthError(
@@ -181,7 +187,9 @@ export class TokenManager {
    */
   public async getCurrentUser() {
     try {
-      const { data: { user }, error } = await supabase?.auth.getUser() || { data: { user: null }, error: null };
+      const { data: { user }, error } = supabase
+        ? await supabase.auth.getUser()
+        : { data: { user: null }, error: null };
 
       if (error) {
         throw new Error(`User retrieval failed: ${error.message}`);

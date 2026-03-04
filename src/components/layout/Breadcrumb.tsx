@@ -11,8 +11,9 @@ export function Breadcrumb({
   items = []
 }: BreadcrumbProps) {
   const location = useLocation();
-  // Path segments that are URL groupings only (not real pages) and should be skipped in breadcrumbs
-  const skipSegments = new Set(['sitting']);
+  // Add URL path segments that are route groupings only (not real pages) and should be
+  // skipped in breadcrumbs. Example: if your routes use /app/dashboard, add 'app' here.
+  const skipSegments = new Set<string>([]);
 
   // Generate breadcrumb items if not provided
   const getBreadcrumbs = () => {

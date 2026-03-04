@@ -1,4 +1,4 @@
-import { isDev } from './env';
+import { isDev } from '@/config/env';
 
 /**
  * Feature flags configuration.

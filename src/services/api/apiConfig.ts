@@ -1,26 +1,5 @@
-import { Configuration } from '@/generated/api/configuration';
 import { tokenManager } from '@/services/auth/tokenManager';
 import { apiBaseUrl, isUsingMockApi } from '@/config/env';
-
-/**
- * Centralized API configuration with secure token management
- * Replaces insecure localStorage-based token access across all services
- */
-export const createApiConfiguration = (): Configuration => {
-  // Remove /openapi.json suffix if it exists
-  const cleanBasePath = apiBaseUrl.replace(/\/openapi\.json$/, '');
-
-  return new Configuration({
-    basePath: cleanBasePath,
-    baseOptions: {
-      headers: {
-        'Content-Type': 'application/json',
-        'Accept': 'application/json, application/pdf, application/zip, */*',
-      },
-    },
-    // Don't set static Authorization header - it will be set dynamically per request
-  });
-};
 
 /**
  * Create HTTP headers with Authorization token
@@ -101,8 +80,9 @@ export const createFormDataHeaders = async (): Promise<Record<string, string>> =
 /**
  * Handle 401 responses with proper token refresh and redirect
  */
-export const handleAuthError = async (error: any): Promise<never> => {
-  if (error?.status === 401 || error?.response?.status === 401) {
+export const handleAuthError = async (error: unknown): Promise<never> => {
+  const err = error as { status?: number; response?: { status?: number } };
+  if (err?.status === 401 || err?.response?.status === 401) {
     await tokenManager.forceLogout();
   }
   throw error;

@@ -52,7 +52,6 @@ export default defineConfig({
             '@radix-ui/react-tabs',
             '@radix-ui/react-tooltip'
           ],
-          charts: ['recharts'],
           utils: ['axios', 'date-fns', 'clsx', 'tailwind-merge', 'zod'],
           auth: ['@supabase/supabase-js'],
           icons: ['lucide-react'],
@@ -75,7 +74,6 @@ export default defineConfig({
     sourcemap: false
   },
   optimizeDeps: {
-    include: ['react', 'react-dom', 'react-router-dom', 'react-hot-toast', 'recharts', 'axios', 'date-fns', 'lucide-react', '@supabase/supabase-js', 'zod'],
-    exclude: ['@openapitools/openapi-generator-cli']
+    include: ['react', 'react-dom', 'react-router-dom', 'react-hot-toast', 'axios', 'date-fns', 'lucide-react', '@supabase/supabase-js', 'zod'],
   }
 });

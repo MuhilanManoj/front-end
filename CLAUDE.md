@@ -5,7 +5,8 @@ This file provides guidance to Claude Code when working with code in this reposi
 ## Project Overview
 
 A production-ready React + TypeScript frontend template by **Unwita Insights**.
-Built with Vite, shadcn/ui, Supabase Auth, CASL permissions, and OpenAPI code generation.
+Built with Vite, shadcn/ui, and Supabase Auth. Optional add-ons for CASL permissions,
+feature flags, Recharts, and OpenAPI code generation are available via `/add-*` skills.
 
 ## Development Commands
 
@@ -18,7 +19,6 @@ npm run lint         # ESLint
 npm run test         # Run tests (vitest)
 npm run test:watch   # Watch mode
 npm run test:coverage # Coverage report
-npm run generate-api # Generate API client from OpenAPI spec (see .env.example)
 ```
 
 ## Architecture
@@ -30,9 +30,6 @@ npm run generate-api # Generate API client from OpenAPI spec (see .env.example)
 - **UI**: Radix UI + shadcn/ui + Tailwind CSS
 - **Icons**: Lucide React
 - **Auth**: Supabase Auth
-- **Permissions**: CASL (@casl/ability + @casl/react)
-- **Feature Flags**: flagged
-- **API**: Axios + OpenAPI code generation (typescript-axios)
 - **Validation**: Zod + custom utils in src/lib/validation.ts
 - **Notifications**: React Hot Toast (custom CustomToaster)
 - **Testing**: Vitest + React Testing Library + jsdom
@@ -46,13 +43,9 @@ src/
 │   ├── layout/     # Navbar, Breadcrumb, Footer, MainShell
 │   └── ui/         # shadcn/ui base primitives
 ├── config/
-│   ├── casl/       # CASL abilities, AbilityContext, policy.json
-│   ├── env.ts      # Zod-validated env vars
-│   └── featureFlags.ts
+│   └── env.ts      # Zod-validated env vars
 ├── constants/
 │   └── timing.ts   # Toast durations, pagination, API constants
-├── generated/
-│   └── api/        # OpenAPI-generated client (run npm run generate-api)
 ├── hooks/          # useDebounce, useDragScroll, useTableSort
 ├── lib/
 │   ├── utils.ts    # cn() helper
@@ -81,26 +74,25 @@ tests/
 
 ### 2. Navigation Items
 Add items to `NAV_ITEMS` in `src/components/layout/Navbar.tsx`.
-Gate items with `featureFlag` and `requiredAction`/`requiredSubject`.
 
 ### 3. Routes
 Add routes in `src/AppRouter.tsx`.
-Use the `<FeatureRoute>` wrapper for feature-flagged routes.
 
-### 4. Feature Flags
-Register flags in `src/config/featureFlags.ts`.
+### 4. API Integration
+Register API clients in `src/services/api/apiClientFactory.ts`.
 
-### 5. Permissions (CASL)
-- Add actions to `Actions` type in `src/config/casl/abilities.ts`
-- Add subjects to `Subjects` type
-- Add roles to `UserRole` type
-- Map resource keys in `resourceToSubject`
-- Add rules to `src/config/casl/policy.json`
+## Optional Add-ons
 
-### 6. API Integration
-1. Set `VITE_API_SPEC_URL` in `.env`
-2. Run `npm run generate-api`
-3. Register clients in `src/services/api/apiClientFactory.ts`
+Install these on demand using Claude Code skills:
+
+| Skill | What it adds |
+|---|---|
+| `/add-casl` | CASL role-based permissions (`@casl/ability` + `@casl/react`) |
+| `/add-feature-flags` | Feature flag support via `flagged` |
+| `/add-recharts` | Chart components via `recharts` |
+| `/add-openapi` | OpenAPI client code generation (`openapi-generator-cli`) |
+
+Template files and manual install instructions live in `_addons/`.
 
 ## Code Standards
 
