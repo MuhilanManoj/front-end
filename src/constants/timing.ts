@@ -34,7 +34,5 @@ export const API_CONSTANTS = {
 } as const;
 
 export const REQUEST_TIMING = {
-  TIMEOUT_MS:        15_000,
   DEBOUNCE_DELAY_MS: 400,
-  MAX_RETRIES:       2,
 } as const;
