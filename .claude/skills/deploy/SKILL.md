@@ -3,7 +3,11 @@ description: Build and deploy (or redeploy) the app to Cloudflare Pages
 disable-model-invocation: false
 ---
 
-Build and deploy the app to Cloudflare Pages. Follow these steps exactly:
+Build and deploy the app to Cloudflare Pages. This is for manual/one-off deploys.
+If the user wants auto-deploy on every push, point them to `/setup` which offers
+both Cloudflare Dashboard Git Integration and GitHub Actions options.
+
+Follow these steps exactly:
 
 1. **Build the app**
 
@@ -45,8 +49,7 @@ Build and deploy the app to Cloudflare Pages. Follow these steps exactly:
    npx wrangler pages deploy dist --project-name <project-name>
    ```
 
-   If deployment fails with "project not found", tell the user to create the project
-   first by running:
+   If deployment fails with "project not found", create the project first:
    ```bash
    npx wrangler pages project create <project-name> --production-branch main
    ```
@@ -61,4 +64,12 @@ Build and deploy the app to Cloudflare Pages. Follow these steps exactly:
 
      Project:  <project-name>
      URL:      <live URL from wrangler output>
+   ```
+
+   If the user doesn't have auto-deploy set up yet, suggest it:
+   ```
+   Tip: Want auto-deploy on every push? Run /setup and choose a Cloudflare
+   deployment option, or set it up manually:
+     - Cloudflare Dashboard: Pages → <project> → Settings → Connect GitHub repo
+     - GitHub Actions: Add a deploy workflow (see /setup for details)
    ```

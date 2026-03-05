@@ -10,19 +10,25 @@ install in one command.
 
 ## Quick Start
 
-**Automated (recommended):** Open this repo in [Claude Code](https://claude.com/claude-code) and run:
+**Automated (recommended):** Open your project folder in [Claude Code](https://claude.com/claude-code) and run:
 
 ```
 /setup
 ```
 
-Claude will ask for your app name, Supabase credentials, and API URL — then handle
-everything: install deps, configure env, brand the app, verify the build, and
-optionally deploy to Cloudflare Pages.
+Works from an **empty repo** or an existing clone of this template.
 
-**Manual setup:**
+Claude will pull the template (if needed), ask for your app name, Supabase credentials,
+and API URL — then install deps, configure env, brand the app, and verify the build.
+After the build passes, Claude asks if you want to deploy to Cloudflare Pages and
+sets up auto-deploy on every push (via Cloudflare Dashboard or GitHub Actions).
 
-1. Clone and install dependencies
+See [`SETUP_GUIDE.md`](SETUP_GUIDE.md) for the full step-by-step flow, what's automated
+vs what you provide, and troubleshooting.
+
+**Manual setup** (if not using `/setup`):
+
+1. Clone the template and install dependencies
 2. Copy `.env.example` → `.env` and fill in your credentials
 3. Edit `src/config/app.ts` — set your app name, tagline, company
 4. Update `index.html` — set `<title>` and `<meta name="description">`
@@ -127,10 +133,10 @@ npm run test         # Run tests
 
 ## Setup & Deployment
 
-| Skill | What it does |
-|---|---|
-| `/setup` | Full project setup — branding, env, deps, build, optional Cloudflare Pages deploy |
-| `/deploy` | Build and redeploy to Cloudflare Pages |
+| Claude Code | Manual | What it does |
+|---|---|---|
+| `/setup` | [`_addons/setup/RECIPE.md`](_addons/setup/RECIPE.md) | Full project setup — pull template, branding, env, deps, build, Cloudflare auto-deploy |
+| `/deploy` | [`_addons/deploy/RECIPE.md`](_addons/deploy/RECIPE.md) | Manual one-off deploy (or redeploy) to Cloudflare Pages |
 
 ---
 

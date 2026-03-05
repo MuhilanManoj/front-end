@@ -34,9 +34,12 @@ This creates `src/generated/api/` with typed API classes.
 
 ## 5. Register your API clients
 
-Use `_addons/openapi-gen/apiClientFactory.example.ts` as a reference.
-Copy its content into `src/services/api/apiClientFactory.ts` and uncomment
-the imports for your generated API classes.
+Open `_addons/openapi-gen/apiClientFactory.example.ts` as a reference.
+Copy its content into `src/services/api/apiClientFactory.ts`, then uncomment
+the imports and client registrations for your generated API classes.
+
+**Important:** Only do this AFTER step 4 succeeds — the imports reference
+`src/generated/api/` which doesn't exist until the generator runs.
 
 ## 6. Verify
 
