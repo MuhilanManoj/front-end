@@ -91,8 +91,33 @@ Install these on demand using Claude Code skills:
 | `/add-feature-flags` | Feature flag support via `flagged` |
 | `/add-recharts` | Chart components via `recharts` |
 | `/add-openapi` | OpenAPI client code generation (`openapi-generator-cli`) |
+| `/setup` | Full project setup: branding, env, deps, optional Cloudflare Pages deploy |
+| `/deploy` | Build and deploy (or redeploy) to Cloudflare Pages |
 
 Template files and manual install instructions live in `_addons/`.
+
+## Project Setup Automation
+
+When a user says "set up this project", "configure this template", or runs `/setup`,
+follow this sequence:
+
+1. **Ask** for: app name, tagline, company name, Supabase URL (optional),
+   Supabase anon key (optional), API base URL (default `http://localhost:8000`),
+   and whether to deploy to Cloudflare Pages.
+2. Run `npm install`.
+3. Read `.env.example`, substitute the user's values, write the result to `.env`.
+   If no Supabase creds provided, set `VITE_BYPASS_AUTH=true`.
+4. Edit `src/config/app.ts` — set `name`, `tagline`, `company` in `APP_CONFIG`.
+5. Edit `index.html` — update `<title>` and `<meta name="description">`.
+6. Run `npm run typecheck && npm run build` — stop if either fails.
+7. If Cloudflare deploy requested:
+   - Ensure `wrangler` is installed (`npm install --save-dev wrangler`).
+   - Ensure user is logged in (`npx wrangler whoami`, else `npx wrangler login`).
+   - Create project: `npx wrangler pages project create <name> --production-branch main`.
+   - Deploy: `npx wrangler pages deploy dist --project-name <name>`.
+8. Print a summary with all configured values, live URL, and next-step suggestions.
+
+For redeployment after code changes, run `/deploy` or say "deploy to Cloudflare".
 
 ## Code Standards
 

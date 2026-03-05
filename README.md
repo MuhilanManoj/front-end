@@ -10,6 +10,18 @@ install in one command.
 
 ## Quick Start
 
+**Automated (recommended):** Open this repo in [Claude Code](https://claude.com/claude-code) and run:
+
+```
+/setup
+```
+
+Claude will ask for your app name, Supabase credentials, and API URL — then handle
+everything: install deps, configure env, brand the app, verify the build, and
+optionally deploy to Cloudflare Pages.
+
+**Manual setup:**
+
 1. Clone and install dependencies
 2. Copy `.env.example` → `.env` and fill in your credentials
 3. Edit `src/config/app.ts` — set your app name, tagline, company
@@ -110,6 +122,15 @@ npm run typecheck    # Type check
 npm run build        # Production build
 npm run test         # Run tests
 ```
+
+---
+
+## Setup & Deployment
+
+| Skill | What it does |
+|---|---|
+| `/setup` | Full project setup — branding, env, deps, build, optional Cloudflare Pages deploy |
+| `/deploy` | Build and redeploy to Cloudflare Pages |
 
 ---
 
