@@ -116,29 +116,30 @@ Follow these steps exactly:
    Note: This only affects the build output. The local `.env` still has
    `VITE_BYPASS_AUTH=true` for `npm run dev` if the user skipped Supabase.
 
-7. **Ask about Cloudflare deployment**
+7. **Deploy to Cloudflare Pages**
 
    After the build passes, use the `AskUserQuestion` tool:
 
    Question — header: "Deploy", question: "Build passed! Would you like to deploy to Cloudflare Pages?"
    - Option 1: label: "No, skip deployment", description: "You can deploy later anytime using /deploy."
-   - Option 2: label: "Yes, deploy now", description: "We'll set up Cloudflare Pages with auto-deploy on every push."
+   - Option 2: label: "Yes, deploy now", description: "Deploy to Cloudflare Pages and get a live URL."
 
    - If **No** → skip to Step 8.
-   - If **Yes** → ask for the Cloudflare project name via plain text (suggest kebab-case
-     of the app name as default).
+   - If **Yes** → proceed with all sub-steps below.
 
-   **Then ensure a GitHub repo exists** (required for auto-deploy on push):
+   **a. Ask for the Cloudflare project name** via plain text (suggest kebab-case of the
+   app name as default).
 
-   Check if a GitHub remote is already configured:
+   **b. Ensure a GitHub repo exists:**
+
    ```bash
    git remote get-url origin 2>/dev/null
    ```
 
-   - **If a remote already exists** → proceed to presenting deployment options.
+   - **If a remote already exists** → proceed.
    - **If no remote** → use `AskUserQuestion`:
 
-     Question — header: "GitHub", question: "Deployment requires a GitHub repo. How would you like to set one up?"
+     Question — header: "GitHub", question: "A GitHub repo is needed. How would you like to set one up?"
      - Option 1: label: "Create a new repo for me", description: "Uses the GitHub CLI (gh) to create a private repo right now."
      - Option 2: label: "I have a repo URL", description: "You'll paste your existing GitHub repo URL."
 
@@ -158,184 +159,65 @@ Follow these steps exactly:
      git remote add origin <user-provided-url>
      ```
 
-   **Always use Cloudflare Dashboard (no question asked).** Skip presenting deployment options — proceed directly with Option A below.
+   **c. Install wrangler** if not present:
+   ```bash
+   npm install --save-dev wrangler
+   ```
 
-   ### Option A — Cloudflare Dashboard:
+   **d. Check wrangler authentication:**
+   ```bash
+   npx wrangler whoami
+   ```
+   If not authenticated, tell the user to run `npx wrangler login` in their terminal
+   (this opens a browser OAuth flow — Claude cannot do this automatically).
+   Wait for the user to confirm they are logged in, then re-check.
 
-   a. **Install wrangler** if not present:
-      ```bash
-      npm install --save-dev wrangler
-      ```
+   **e. Create the Cloudflare Pages project:**
+   ```bash
+   npx wrangler pages project create <project-name> --production-branch main
+   ```
+   If this errors because the project already exists, that is fine — proceed.
 
-   b. **Check authentication:**
-      ```bash
-      npx wrangler whoami
-      ```
-      If not authenticated, tell the user to run `npx wrangler login` in their terminal
-      (this opens a browser OAuth flow — Claude cannot do this automatically).
-      Wait for the user to confirm they are logged in, then re-check.
+   **f. Deploy:**
+   ```bash
+   npx wrangler pages deploy dist --project-name <project-name>
+   ```
+   Capture the deployment URL from the output.
 
-   c. **Create the Cloudflare Pages project:**
-      ```bash
-      npx wrangler pages project create <project-name> --production-branch main
-      ```
-      If this errors because the project already exists, that is fine — proceed.
+   **g. Set environment variables in Cloudflare** so Cloudflare-triggered builds work.
+   VITE_* vars are compile-time — they must be set in Cloudflare for auto-deploy builds.
+   Only set vars the user actually provided (skip placeholders).
+   Pipe values to avoid interactive prompts:
+   ```bash
+   echo "<value>" | npx wrangler pages secret put VITE_API_BASE_URL --project-name <project-name>
+   ```
 
-   d. **Do the initial deploy** so they have a live URL right now:
-      ```bash
-      npx wrangler pages deploy dist --project-name <project-name>
-      ```
-      Capture the deployment URL.
+   If the user provided Supabase credentials:
+   ```bash
+   echo "<value>" | npx wrangler pages secret put VITE_SUPABASE_URL --project-name <project-name>
+   echo "<value>" | npx wrangler pages secret put VITE_SUPABASE_ANON_KEY --project-name <project-name>
+   ```
 
-   e. **Set environment variables in Cloudflare** so future builds from source work.
-      VITE_* vars are compile-time — they must be available when Cloudflare builds.
-      Only set vars the user actually provided (skip placeholders):
-      ```bash
-      npx wrangler pages secret put VITE_API_BASE_URL --project-name <project-name>
-      ```
-      (When prompted, paste the value. Repeat for each env var the user configured.)
+   Do NOT set `VITE_BYPASS_AUTH=true` in Cloudflare — the app throws a security
+   error if bypass auth is enabled in production. Auth bypass is for local dev only.
 
-      If the user provided Supabase credentials:
-      ```bash
-      npx wrangler pages secret put VITE_SUPABASE_URL --project-name <project-name>
-      npx wrangler pages secret put VITE_SUPABASE_ANON_KEY --project-name <project-name>
-      ```
+   **h. Print auto-deploy instructions.** Claude CANNOT do this step — it requires
+   browser OAuth in the Cloudflare dashboard. Print instructions and **immediately
+   move on to Step 8** — do NOT wait, do NOT churn:
 
-      Do NOT set `VITE_BYPASS_AUTH=true` in Cloudflare — the app throws a security
-      error if bypass auth is enabled in production. Auth bypass is for local dev only.
+   ```
+   To enable auto-deploy on every push (one-time, ~2 minutes):
 
-      Note: `wrangler pages secret put` prompts for the value interactively.
-      Alternatively, pipe the value:
-      ```bash
-      echo "<value>" | npx wrangler pages secret put <VAR_NAME> --project-name <project-name>
-      ```
+   1. Go to https://dash.cloudflare.com → Pages → <project-name>
+   2. Settings → Builds & deployments → Connect to Git
+   3. Select your GitHub repo
+   4. Production branch: main (already set)
+   5. Build command / output dir: auto-detected for Vite (verify after connecting)
+   6. Save — every push to main will now auto-deploy
 
-   f. **Tell the user** to connect their GitHub repo in the Cloudflare dashboard for
-      auto-deploy on future pushes. Give them these steps:
-
-      ```
-      To enable auto-deploy on every push:
-      1. Go to https://dash.cloudflare.com → Pages → <project-name> → Settings → Builds & deployments
-      2. Connect your GitHub repository
-      3. Set production branch to: main
-      4. Build command and output directory are auto-detected by Cloudflare for Vite projects
-         (npm run build / dist). Verify they are correct after connecting.
-      5. Save — from now on, every push to main will auto-deploy
-      ```
-
-      Note: Environment variables were already set via wrangler in step (e).
-      Cloudflare will use them automatically during Git-triggered builds.
-
-   ### If the user picks Option B (GitHub Actions):
-
-   a. **Install wrangler** if not present:
-      ```bash
-      npm install --save-dev wrangler
-      ```
-
-   b. **Check wrangler authentication** and capture account ID:
-      ```bash
-      npx wrangler whoami
-      ```
-      If not authenticated, tell the user to run `npx wrangler login` in their terminal.
-      Wait for the user to confirm, then re-check.
-
-      Parse the account ID from the `wrangler whoami` output.
-
-   c. **Create the Cloudflare Pages project:**
-      ```bash
-      npx wrangler pages project create <project-name> --production-branch main
-      ```
-      If this errors because the project already exists, that is fine — proceed.
-
-   d. **Do the initial deploy** so they have a live URL right now:
-      ```bash
-      npx wrangler pages deploy dist --project-name <project-name>
-      ```
-      Capture the deployment URL.
-
-   e. **Ask the user to create a Cloudflare API token.** Tell them:
-
-      ```
-      Create a Cloudflare API token for GitHub Actions:
-      1. Go to https://dash.cloudflare.com/profile/api-tokens
-      2. Click "Create Token"
-      3. Click "Custom token" at the bottom
-      4. Token name: <project-name>-deploy
-      5. Permissions: Account → Cloudflare Pages → Edit
-      6. Click "Continue to summary" → "Create Token"
-      7. Copy the token and paste it here
-      ```
-
-      Wait for the user to paste the token.
-
-   f. **Add secrets to the GitHub repo** using the `gh` CLI:
-      ```bash
-      gh secret set CLOUDFLARE_API_TOKEN --body "<token-from-user>"
-      gh secret set CLOUDFLARE_ACCOUNT_ID --body "<account-id-from-whoami>"
-      ```
-
-      Also add the app's env vars so GitHub Actions can build with them.
-      Only set vars the user actually provided (skip placeholders):
-      ```bash
-      gh secret set VITE_API_BASE_URL --body "<api-url>"
-      ```
-
-      If the user provided Supabase credentials:
-      ```bash
-      gh secret set VITE_SUPABASE_URL --body "<supabase-url>"
-      gh secret set VITE_SUPABASE_ANON_KEY --body "<anon-key>"
-      ```
-
-      Do NOT set `VITE_BYPASS_AUTH=true` as a GitHub secret — the app throws a
-      security error if bypass auth is enabled in production. Auth bypass is for local dev only.
-
-      If `gh` is not installed or not authenticated, tell the user to add the secrets
-      manually in GitHub: repo → Settings → Secrets and variables → Actions → New secret.
-
-   g. **Create the GitHub Actions workflow file:**
-
-      Create `.github/workflows/deploy.yml` with this content:
-
-      ```yaml
-      name: Deploy to Cloudflare Pages
-
-      on:
-        push:
-          branches: [main]
-
-      jobs:
-        deploy:
-          runs-on: ubuntu-latest
-          permissions:
-            contents: read
-            deployments: write
-          steps:
-            - uses: actions/checkout@v4
-
-            - uses: actions/setup-node@v4
-              with:
-                node-version: 20
-                cache: npm
-
-            - run: npm ci
-            - run: npm run typecheck
-            - run: npm run build
-              env:
-                VITE_API_BASE_URL: ${{ secrets.VITE_API_BASE_URL }}
-                VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
-                VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
-                VITE_BYPASS_AUTH: ${{ secrets.VITE_BYPASS_AUTH }}
-
-            - uses: cloudflare/wrangler-action@v3
-              with:
-                apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-                accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-                command: pages deploy dist --project-name <project-name>
-      ```
-
-   h. Tell the user: "GitHub Actions will now auto-deploy on every push to `main`.
-      The workflow also runs typecheck before deploying — broken code won't be deployed."
+   Environment variables are already configured.
+   For manual deploys anytime: /deploy
+   ```
 
 8. **Clean up template artifacts**
 
@@ -358,8 +240,8 @@ Follow these steps exactly:
        - Change the title from "CLAUDE.md — unwita-frontend-template" to
          "CLAUDE.md — <user app name>"
        - Update "Project Overview" paragraph to describe the user's project, not the template
-       - Remove the entire "Project Setup Automation" section (from "When a user says..."
-         through "run `/deploy`.") — setup is done
+       - Remove the entire "Project Setup Automation" section (from "## Project Setup
+         Automation" through "run `/deploy`.") — setup is done
        - Remove the `/setup` row from the "Optional Add-ons" table (keep `/deploy` and all `/add-*`)
        - Keep everything else unchanged: Architecture, Project Structure,
          Key Customization Points, Code Standards, important-instruction-reminders
@@ -377,8 +259,6 @@ Follow these steps exactly:
     ```bash
     git push -u origin main
     ```
-    Note: If the user chose Option B for Cloudflare, this push will trigger the first
-    GitHub Actions deploy automatically.
 
 10. **Print summary**
 
@@ -394,9 +274,7 @@ Follow these steps exactly:
       API URL:      <url>
       Build:        Passed
       Deployed:     <live URL> — or "Not deployed"
-      Auto-deploy:  GitHub Actions (on push to main)
-                    — or "Cloudflare Git Integration (connect in dashboard)"
-                    — or "Not configured"
+      Auto-deploy:  Connect GitHub in Cloudflare dashboard (see instructions above)
 
     Next steps:
       npm run dev          Start the dev server
