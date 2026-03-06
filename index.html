@@ -18,23 +18,19 @@
       font-src 'self' https://fonts.gstatic.com https://fonts.googleapis.com;
       img-src 'self' data: https: http:;
       connect-src 'self' https://*.supabase.co;
-      frame-ancestors 'none';
     ">
 
     <!-- Prevent MIME type sniffing -->
     <meta http-equiv="X-Content-Type-Options" content="nosniff" />
 
-    <!-- Prevent clickjacking - Deny all framing -->
-    <meta http-equiv="X-Frame-Options" content="DENY" />
-
-    <!-- Enable XSS filter (legacy browsers) -->
-    <meta http-equiv="X-XSS-Protection" content="1; mode=block" />
-
     <!-- Referrer Policy - Control what information is sent in Referer header -->
     <meta name="referrer" content="strict-origin-when-cross-origin" />
 
-    <!-- Permissions Policy - Control which browser features can be used -->
-    <meta http-equiv="Permissions-Policy" content="camera=(), microphone=(), geolocation=()" />
+    <!--
+      Note: X-Frame-Options, frame-ancestors, and Permissions-Policy only work
+      as HTTP response headers, not in <meta> tags. For Cloudflare Pages, set
+      these in a public/_headers file. See: https://developers.cloudflare.com/pages/configuration/headers/
+    -->
 
     <!-- ─── App Metadata ─────────────────────────────────────────────────────────── -->
     <title>My App</title>

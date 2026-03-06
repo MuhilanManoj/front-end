@@ -11,8 +11,11 @@ Follow these steps exactly:
 
 1. **Build the app**
 
+   Run the production build with `VITE_BYPASS_AUTH` disabled (the app throws a
+   security error if bypass auth is enabled in production):
+
    ```bash
-   npm run build
+   VITE_BYPASS_AUTH=false npm run build
    ```
 
    If the build fails, show the error to the user and stop. Do NOT attempt deployment

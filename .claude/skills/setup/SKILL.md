@@ -101,11 +101,20 @@ Follow these steps exactly:
 
    ```bash
    npm run typecheck
-   npm run build
+   ```
+
+   For the production build, `VITE_BYPASS_AUTH` must NOT be `true` — the app throws
+   a security error if bypass is enabled in production. Run the build with it disabled:
+
+   ```bash
+   VITE_BYPASS_AUTH=false npm run build
    ```
 
    Both commands must pass with zero errors. If either fails, show the error to the
    user and stop. Do NOT proceed to the next steps.
+
+   Note: This only affects the build output. The local `.env` still has
+   `VITE_BYPASS_AUTH=true` for `npm run dev` if the user skipped Supabase.
 
 7. **Ask about Cloudflare deployment**
 
@@ -192,11 +201,8 @@ Follow these steps exactly:
       npx wrangler pages secret put VITE_SUPABASE_ANON_KEY --project-name <project-name>
       ```
 
-      If auth is in bypass mode:
-      ```bash
-      npx wrangler pages secret put VITE_BYPASS_AUTH --project-name <project-name>
-      ```
-      (value: `true`)
+      Do NOT set `VITE_BYPASS_AUTH=true` in Cloudflare — the app throws a security
+      error if bypass auth is enabled in production. Auth bypass is for local dev only.
 
       Note: `wrangler pages secret put` prompts for the value interactively.
       Alternatively, pipe the value:
@@ -281,10 +287,8 @@ Follow these steps exactly:
       gh secret set VITE_SUPABASE_ANON_KEY --body "<anon-key>"
       ```
 
-      If auth is in bypass mode:
-      ```bash
-      gh secret set VITE_BYPASS_AUTH --body "true"
-      ```
+      Do NOT set `VITE_BYPASS_AUTH=true` as a GitHub secret — the app throws a
+      security error if bypass auth is enabled in production. Auth bypass is for local dev only.
 
       If `gh` is not installed or not authenticated, tell the user to add the secrets
       manually in GitHub: repo → Settings → Secrets and variables → Actions → New secret.
