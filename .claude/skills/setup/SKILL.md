@@ -121,11 +121,11 @@ Follow these steps exactly:
    After the build passes, use the `AskUserQuestion` tool:
 
    Question — header: "Deploy", question: "Build passed! Would you like to deploy to Cloudflare Pages?"
-   - Option 1: label: "No, skip deployment", description: "You can deploy later anytime using /deploy."
-   - Option 2: label: "Yes, deploy now", description: "Deploy to Cloudflare Pages and get a live URL."
+   - Option 1: label: "Yes, deploy now", description: "Deploy to Cloudflare Pages and get a live URL."
+   - Option 2: label: "No, skip deployment", description: "You can deploy later anytime using /deploy."
 
-   - If **No** → skip to Step 8.
    - If **Yes** → proceed with all sub-steps below.
+   - If **No** → skip to Step 8.
 
    **a. Ask for the Cloudflare project name** via plain text (suggest kebab-case of the
    app name as default).
