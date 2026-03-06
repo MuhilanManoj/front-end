@@ -210,12 +210,15 @@ Follow these steps exactly:
    Now connect your GitHub repo to Cloudflare Pages (one-time, ~2 minutes):
 
    1. Go to https://dash.cloudflare.com
-   2. Workers & Pages → Create → Pages → Connect to Git
-   3. Select your GitHub repo: <user's-github-username>/<project-name>
-   4. Project name: <project-name>
-   5. Build command: npm run build
-   6. Build output directory: dist
-   7. Click "Save and Deploy" — your first deploy will start automatically
+   2. Click "+ Add" (top right) → select "Pages"
+   3. Click "Connect to Git"
+   4. Select your GitHub account (click "Install & Authorize" if first time)
+   5. Select your repo: <user's-github-username>/<project-name>
+   6. Project name: <project-name>
+   7. Production branch: main
+   8. Build command: npm run build
+   9. Build output directory: dist
+   10. Click "Save and Deploy" — your first deploy will start automatically
 
    Let me know once it's deployed!
    ```
