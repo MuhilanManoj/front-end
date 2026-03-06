@@ -130,13 +130,15 @@ Follow these steps exactly:
    **a. Ask for the Cloudflare project name** via plain text (suggest kebab-case of the
    app name as default).
 
-   **b. Ensure a GitHub repo exists:**
+   **b. Ensure the user's own GitHub repo exists:**
 
    ```bash
    git remote get-url origin 2>/dev/null
    ```
 
-   - **If a remote already exists** → proceed.
+   - **If the remote is the template repo** (`unwita-insights/unwita-frontend-template`)
+     → remove it first: `git remote remove origin`. Then treat as "no remote" below.
+   - **If a remote already exists** (and it's NOT the template repo) → proceed.
    - **If no remote** → use `AskUserQuestion`:
 
      Question — header: "GitHub", question: "A GitHub repo is needed. How would you like to set one up?"
