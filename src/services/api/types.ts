@@ -1,9 +1,3 @@
-export type HelloResponse = {
-  message: string
-  timestamp: number
-  status: string
-}
-
 export type HttpMethod = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE'
 
 export type HttpRequest = {

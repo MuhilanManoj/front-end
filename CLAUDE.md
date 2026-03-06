@@ -91,8 +91,43 @@ Install these on demand using Claude Code skills:
 | `/add-feature-flags` | Feature flag support via `flagged` |
 | `/add-recharts` | Chart components via `recharts` |
 | `/add-openapi` | OpenAPI client code generation (`openapi-generator-cli`) |
+| `/setup` | Project setup: branding, env, deps, build, optional Cloudflare Pages deploy |
+| `/deploy` | Build and deploy (or redeploy) to Cloudflare Pages |
 
 Template files and manual install instructions live in `_addons/`.
+Full setup flow documentation is in [`SETUP_GUIDE.md`](SETUP_GUIDE.md).
+
+## Project Setup Automation
+
+When a user says "set up this project", "configure this template", or runs `/setup`,
+follow this sequence:
+
+1. **Ask** for: app name, tagline, company name, Supabase URL (optional),
+   Supabase anon key (optional), API base URL (default `http://localhost:8000`).
+   Do NOT ask about Cloudflare here — that comes after the build.
+2. Run `npm install`.
+3. Read `.env.example`, substitute the user's values, write the result to `.env`.
+   If no Supabase creds provided, set `VITE_BYPASS_AUTH=true`.
+4. Edit `src/config/app.ts` — set `name`, `tagline`, `company` in `APP_CONFIG`.
+5. Edit `index.html` — update `<title>` and `<meta name="description">`.
+6. Run `npm run typecheck && npm run build` — stop if either fails.
+7. After build passes, **ask**: "Would you like to deploy to Cloudflare Pages?"
+   If yes, a GitHub repo is **required** — check for a remote, and if missing,
+   create one via `gh repo create` or accept an existing URL.
+   Then present two auto-deploy options and let the user choose:
+   - **Option A — Cloudflare Dashboard**: Initial deploy via wrangler, then guide
+     user to connect GitHub repo in Cloudflare dashboard for auto-deploy.
+   - **Option B — GitHub Actions**: User creates a Cloudflare API token, Claude adds
+     it as a GitHub secret via `gh`, creates `.github/workflows/deploy.yml`, and
+     every push to `main` auto-deploys.
+   - Claude recommends an option based on user context (simplicity vs CI control).
+   - Both options do an initial `wrangler pages deploy dist` for a live URL.
+8. Clean up template artifacts (update README.md and CLAUDE.md to be project-specific).
+9. Create initial commit and push if a remote exists.
+10. Print a summary with all configured values, live URL, auto-deploy status,
+    and next-step suggestions.
+
+For one-off redeployment after code changes, run `/deploy`.
 
 ## Code Standards
 

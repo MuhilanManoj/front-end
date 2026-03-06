@@ -10,7 +10,21 @@ install in one command.
 
 ## Quick Start
 
-1. Clone and install dependencies
+**Automated (recommended):** Create a new folder, open [Claude Code](https://claude.com/claude-code), and tell Claude:
+
+> "Clone this template and set up my project: https://github.com/unwita-insights/unwita-frontend-template.git"
+
+Claude will clone the template, ask for your app name, Supabase credentials, and
+API URL — then install deps, configure env, brand the app, and verify the build.
+After the build passes, Claude asks if you want to deploy to Cloudflare Pages and
+sets up auto-deploy on every push (via Cloudflare Dashboard or GitHub Actions).
+
+See [`SETUP_GUIDE.md`](SETUP_GUIDE.md) for the full step-by-step flow, what's automated
+vs what you provide, and troubleshooting.
+
+**Manual setup** (if not using `/setup`):
+
+1. Clone the template and install dependencies
 2. Copy `.env.example` → `.env` and fill in your credentials
 3. Edit `src/config/app.ts` — set your app name, tagline, company
 4. Update `index.html` — set `<title>` and `<meta name="description">`
@@ -110,6 +124,15 @@ npm run typecheck    # Type check
 npm run build        # Production build
 npm run test         # Run tests
 ```
+
+---
+
+## Setup & Deployment
+
+| Claude Code | Manual | What it does |
+|---|---|---|
+| `/setup` | [`_addons/setup/RECIPE.md`](_addons/setup/RECIPE.md) | Full project setup — pull template, branding, env, deps, build, Cloudflare auto-deploy |
+| `/deploy` | [`_addons/deploy/RECIPE.md`](_addons/deploy/RECIPE.md) | Manual one-off deploy (or redeploy) to Cloudflare Pages |
 
 ---
 
