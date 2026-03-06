@@ -21,22 +21,36 @@ Follow these steps exactly:
 
 1. **Gather user inputs**
 
-   Ask the user for all of these values in a single prompt. Show the defaults so they
-   can press Enter to accept them:
+   Collect inputs in two rounds. Use the `AskUserQuestion` tool for structured choices
+   and plain text prompts for free-text values.
 
-   | Input | Default | Required |
-   |---|---|---|
-   | App name | `My App` | Yes |
-   | App tagline | `Your tagline here` | Yes |
-   | Company name | `Your Company` | Yes |
-   | Supabase project URL | _(skip if blank)_ | No |
-   | Supabase anon key | _(skip if blank)_ | No |
-   | API base URL | `http://localhost:8000` | No |
+   **Round 1 — Free-text inputs (plain text prompt):**
+   Ask the user for these values in a single message. Show defaults clearly:
+   ```
+   Please provide the following (leave blank to accept defaults):
+
+   • App name (default: My App):
+   • App tagline (default: Your tagline here):
+   • Company name (default: Your Company):
+   ```
+
+   **Round 2 — Structured choices (use AskUserQuestion tool):**
+   Ask these using the `AskUserQuestion` tool with proper options:
+
+   Question 1 — header: "Supabase", question: "Do you have Supabase credentials ready?"
+   - Option 1: label: "No, skip for now", description: "Auth runs in bypass mode (VITE_BYPASS_AUTH=true). You can add credentials later."
+   - Option 2: label: "Yes, I have them", description: "You'll provide your Supabase project URL and anon key."
+
+   Question 2 — header: "API URL", question: "Which API base URL should be used?"
+   - Option 1: label: "http://localhost:8000 (Recommended)", description: "Default local backend URL. Change later in .env if needed."
+   - Option 2: label: "Custom URL", description: "You'll provide your own backend API URL."
+
+   **After Round 2:**
+   - If user chose "Yes" for Supabase → ask for Supabase project URL and anon key (plain text).
+   - If user chose "Custom URL" for API → ask for the URL (plain text).
+
    Notes:
-   - Do NOT ask about Cloudflare deployment here. That comes after the build passes.
-   - Supabase creds are optional. If omitted, auth runs in bypass mode
-     (`VITE_BYPASS_AUTH=true`). Tell the user: "Auth will not work until Supabase
-     credentials are configured."
+   - Do NOT ask about Cloudflare deployment here. That comes after the build (Step 7).
    - Do NOT ask for `VITE_USE_MOCK_API`, `VITE_MOCK_API_URL`, or `VITE_BYPASS_AUTH` —
      these are dev toggles the user can change later.
 
@@ -88,13 +102,15 @@ Follow these steps exactly:
 
 7. **Ask about Cloudflare deployment**
 
-   After the build passes, ask the user:
+   After the build passes, use the `AskUserQuestion` tool:
 
-   > "Build passed! Would you like to deploy this to Cloudflare Pages?"
+   Question — header: "Deploy", question: "Build passed! Would you like to deploy to Cloudflare Pages?"
+   - Option 1: label: "No, skip deployment", description: "You can deploy later anytime using /deploy."
+   - Option 2: label: "Yes, deploy now", description: "We'll set up Cloudflare Pages with auto-deploy on every push."
 
    - If **No** → skip to Step 8.
-   - If **Yes** → ask for the Cloudflare project name (suggest kebab-case of the app
-     name as default).
+   - If **Yes** → ask for the Cloudflare project name via plain text (suggest kebab-case
+     of the app name as default).
 
    **Then ensure a GitHub repo exists** (required for auto-deploy on push):
 
@@ -104,14 +120,13 @@ Follow these steps exactly:
    ```
 
    - **If a remote already exists** → proceed to presenting deployment options.
-   - **If no remote** → ask the user:
+   - **If no remote** → use `AskUserQuestion`:
 
-     > "Deployment requires a GitHub repo. Would you like me to create one, or do you have a repo URL?"
-     >
-     > 1. **Create a new repo for me** — I'll use the GitHub CLI to create it right now
-     > 2. **I have an existing repo URL** — paste your repo URL
+     Question — header: "GitHub", question: "Deployment requires a GitHub repo. How would you like to set one up?"
+     - Option 1: label: "Create a new repo for me", description: "Uses the GitHub CLI (gh) to create a private repo right now."
+     - Option 2: label: "I have a repo URL", description: "You'll paste your existing GitHub repo URL."
 
-     **If option 1 (create new repo):**
+     **If "Create a new repo":**
      ```bash
      gh auth status
      ```
@@ -121,41 +136,21 @@ Follow these steps exactly:
      gh repo create <project-name> --private --source=. --remote=origin
      ```
 
-     **If option 2 (existing repo URL):**
+     **If "I have a repo URL":**
+     Ask for the URL (plain text), then:
      ```bash
      git remote add origin <user-provided-url>
      ```
 
-   **Present both deployment options** to the user. Explain clearly and let them choose:
+   **Present deployment options** using `AskUserQuestion`:
 
-   ---
+   Question — header: "Auto-deploy", question: "How would you like to set up Cloudflare deployment?"
+   - Option 1: label: "Cloudflare Dashboard (Recommended)", description: "Cloudflare connects to your GitHub repo directly. Auto-deploys on every push + free preview deploys for PRs. One-time 2-minute setup in the dashboard."
+   - Option 2: label: "GitHub Actions", description: "A GitHub Actions workflow builds and deploys on every push to main. Full CI/CD control — add test/lint steps. Requires creating a Cloudflare API token."
 
-   > **How would you like to set up Cloudflare deployment?**
-   >
-   > **Option A — Cloudflare Dashboard (Git Integration)**
-   > Cloudflare connects directly to your GitHub repo and auto-deploys on every push.
-   > Also gives you free preview deployments for pull requests.
-   > - What you'll do: A one-time setup in the Cloudflare dashboard (takes ~2 minutes)
-   > - Steps: Go to Cloudflare Dashboard → Pages → Create project → Connect to GitHub
-   >   → Select your repo → Set build command to `npm run build`, output to `dist` → Save
-   > - After that: every push to `main` auto-deploys. Zero maintenance.
-   >
-   > **Option B — GitHub Actions (CI/CD Pipeline)**
-   > A GitHub Actions workflow builds and deploys on every push to `main`.
-   > You get full control — can add test/lint steps before deploy.
-   > - What you'll do: Create a Cloudflare API token (~1 minute), then Claude sets up everything else
-   > - Steps: Go to https://dash.cloudflare.com/profile/api-tokens → Create Token
-   >   → Custom Token → Permission: "Cloudflare Pages: Edit" → Create
-   >   → Paste the token here. Claude will add it as a GitHub secret and create the workflow.
-   >
-   > **My recommendation:** _(Claude should pick based on context)_
-   > - If the user seems non-technical or wants simplicity → recommend Option A
-   > - If the user has mentioned CI/CD, testing, or team workflows → recommend Option B
-   > - If the user does NOT have a GitHub remote set up → recommend Option A with a note
-   >   that they should connect their repo to GitHub first, and do the initial deploy
-   >   manually with wrangler for now
-
-   ---
+   Claude should set the recommended option based on context:
+   - Non-technical user or wants simplicity → recommend Cloudflare Dashboard
+   - User mentioned CI/CD, testing, or team workflows → recommend GitHub Actions
 
    ### If the user picks Option A (Cloudflare Dashboard):
 
