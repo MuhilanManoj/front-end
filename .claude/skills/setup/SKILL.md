@@ -174,6 +174,9 @@ Follow these steps exactly:
    pages_build_output_dir = "./dist"
    compatibility_date = "2025-01-01"
 
+   [build]
+   command = "npm run build"
+
    [vars]
    VITE_API_BASE_URL = "<user's API URL>"
    ```
@@ -184,51 +187,45 @@ Follow these steps exactly:
    VITE_SUPABASE_ANON_KEY = "<user's anon key>"
    ```
 
-   Note: `wrangler.toml` does NOT contain the build command. Cloudflare auto-detects
-   `npm run build` for Vite projects. If needed, the user can set it in the dashboard.
+   **IMPORTANT:** Do NOT run `wrangler pages deploy` here. A project created via
+   `wrangler pages deploy` (Direct Upload) **cannot** be connected to Git later.
+   The project must be created via Git integration in the Cloudflare dashboard.
 
-   **d. Install wrangler** if not present:
+   **d. Commit and push to GitHub** (so the repo has the code + `wrangler.toml`
+   before the user connects it in Cloudflare):
+
    ```bash
-   npm install --save-dev wrangler
+   git add -A
+   git commit -m "chore: initial project setup from unwita-frontend-template"
+   git push -u origin main
    ```
 
-   **e. Check wrangler authentication:**
-   ```bash
-   npx wrangler whoami
-   ```
-   If not authenticated, tell the user to run `npx wrangler login` in their terminal
-   (this opens a browser OAuth flow — Claude cannot do this automatically).
-   Wait for the user to confirm they are logged in, then re-check.
-
-   **f. Deploy:**
-   ```bash
-   npx wrangler pages deploy
-   ```
-   No `--project-name` or `dist` path needed — wrangler reads them from `wrangler.toml`.
-   Capture the deployment URL from the output.
-
-   **g. Guide the user to connect GitHub in Cloudflare dashboard.**
+   **e. Guide the user to create the Cloudflare Pages project via Git integration.**
    Claude CANNOT do this step — it requires browser OAuth. Print the instructions,
    then ask the user to confirm once done.
 
    Print these instructions:
    ```
-   Last step — connect your GitHub repo for auto-deploy (one-time, ~2 minutes):
+   Now connect your GitHub repo to Cloudflare Pages (one-time, ~2 minutes):
 
-   1. Go to https://dash.cloudflare.com → Pages → <project-name>
-   2. Settings → Builds & deployments → Connect to Git
-   3. Select your GitHub repo
-   4. Everything is pre-configured via wrangler.toml — just save
+   1. Go to https://dash.cloudflare.com
+   2. Workers & Pages → Create → Pages → Connect to Git
+   3. Select your GitHub repo: <user's-github-username>/<project-name>
+   4. Project name: <project-name>
+   5. Build command and output directory are pre-configured via wrangler.toml — just save
+   6. Click "Save and Deploy" — your first deploy will start automatically
 
-   Let me know once you've connected it!
+   Let me know once it's deployed!
    ```
 
    Then use `AskUserQuestion`:
 
-   Question — header: "Connected?", question: "Have you connected your GitHub repo in the Cloudflare dashboard?"
-   - Option 1: label: "Yes, it's connected", description: "Auto-deploy is set up. Every push to main will deploy automatically."
+   Question — header: "Deployed?", question: "Have you connected your repo and deployed in the Cloudflare dashboard?"
+   - Option 1: label: "Yes, it's deployed", description: "Auto-deploy is set up. Every push to main will deploy automatically."
 
    Wait for the user to confirm, then proceed to Step 8.
+   Note: Since the commit and push already happened in step 7d, **skip Step 9**
+   (initial commit and push) to avoid a duplicate commit.
 
 8. **Clean up template artifacts**
 
@@ -259,7 +256,9 @@ Follow these steps exactly:
 
 9. **Initial commit and push**
 
-    Stage all files and create the initial commit:
+    **Skip this step if you already committed and pushed in Step 7d** (deploy flow).
+
+    Otherwise, stage all files and create the initial commit:
     ```bash
     git add -A
     git commit -m "chore: initial project setup from unwita-frontend-template"
@@ -284,8 +283,8 @@ Follow these steps exactly:
       Supabase:     <url> (configured) — or "Not configured (bypass mode)"
       API URL:      <url>
       Build:        Passed
-      Deployed:     <live URL> — or "Not deployed"
-      Auto-deploy:  Connect GitHub in Cloudflare dashboard (see instructions above)
+      Deployed:     <project-name>.pages.dev — or "Not deployed"
+      Auto-deploy:  Connected via Cloudflare Git integration — or "Not configured"
 
     Next steps:
       npm run dev          Start the dev server
