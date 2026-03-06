@@ -161,21 +161,20 @@ Follow these steps exactly:
      git remote add origin <user-provided-url>
      ```
 
-   **c. Create `wrangler.toml`** in the project root. This is the single source of truth
-   for Cloudflare Pages configuration — build command, output dir, and env vars are all
-   in this file. Cloudflare reads it automatically when connected via Git.
+   **c. Create `wrangler.toml`** in the project root. This configures the output
+   directory and environment variables. Cloudflare reads it when connected via Git.
 
    Write the file with the user's values. Only include env vars the user actually provided
    (skip placeholders). Do NOT include `VITE_BYPASS_AUTH=true` — the app throws a
    security error if bypass auth is enabled in production.
 
+   **IMPORTANT:** Do NOT add a `[build]` section — Cloudflare Pages does not support it
+   in `wrangler.toml` and will reject the config. The build command is set in the dashboard.
+
    ```toml
    name = "<project-name>"
    pages_build_output_dir = "./dist"
    compatibility_date = "2025-01-01"
-
-   [build]
-   command = "npm run build"
 
    [vars]
    VITE_API_BASE_URL = "<user's API URL>"
@@ -191,20 +190,22 @@ Follow these steps exactly:
    `wrangler pages deploy` (Direct Upload) **cannot** be connected to Git later.
    The project must be created via Git integration in the Cloudflare dashboard.
 
-   **d. Commit and push to GitHub** (so the repo has the code + `wrangler.toml`
-   before the user connects it in Cloudflare):
+   **d. Guide the user to create the Cloudflare Pages project via Git integration.**
+   Claude CANNOT do this step — it requires browser OAuth. Print the instructions,
+   then ask the user to confirm once done.
 
+   **But first** — do Step 8 (clean up template artifacts) BEFORE committing,
+   so the commit includes the cleaned-up README and CLAUDE.md. Then come back here
+   to commit, push, and guide the user through Cloudflare.
+
+   After Step 8 is done, commit and push:
    ```bash
    git add -A
    git commit -m "chore: initial project setup from unwita-frontend-template"
    git push -u origin main
    ```
 
-   **e. Guide the user to create the Cloudflare Pages project via Git integration.**
-   Claude CANNOT do this step — it requires browser OAuth. Print the instructions,
-   then ask the user to confirm once done.
-
-   Print these instructions:
+   Then print these instructions:
    ```
    Now connect your GitHub repo to Cloudflare Pages (one-time, ~2 minutes):
 
@@ -212,8 +213,9 @@ Follow these steps exactly:
    2. Workers & Pages → Create → Pages → Connect to Git
    3. Select your GitHub repo: <user's-github-username>/<project-name>
    4. Project name: <project-name>
-   5. Build command and output directory are pre-configured via wrangler.toml — just save
-   6. Click "Save and Deploy" — your first deploy will start automatically
+   5. Build command: npm run build
+   6. Build output directory: dist
+   7. Click "Save and Deploy" — your first deploy will start automatically
 
    Let me know once it's deployed!
    ```
@@ -223,13 +225,16 @@ Follow these steps exactly:
    Question — header: "Deployed?", question: "Have you connected your repo and deployed in the Cloudflare dashboard?"
    - Option 1: label: "Yes, it's deployed", description: "Auto-deploy is set up. Every push to main will deploy automatically."
 
-   Wait for the user to confirm, then proceed to Step 8.
-   Note: Since the commit and push already happened in step 7d, **skip Step 9**
-   (initial commit and push) to avoid a duplicate commit.
+   Wait for the user to confirm, then proceed to Step 9 (skip commit — already done).
+   Go directly to Step 10 (print summary).
 
 8. **Clean up template artifacts**
 
-    Now that setup is complete, update template-specific files to be project-specific.
+    **Note:** If the user chose to deploy (Step 7), you were told to do Step 8 BEFORE
+    committing. That is correct — clean up first, then the commit in Step 7 includes
+    these changes.
+
+    Update template-specific files to be project-specific.
 
     a. **Replace `README.md`** with a project-specific README.
        The new README should include:
@@ -256,7 +261,7 @@ Follow these steps exactly:
 
 9. **Initial commit and push**
 
-    **Skip this step if you already committed and pushed in Step 7d** (deploy flow).
+    **Skip this step if you already committed and pushed in Step 7** (deploy flow).
 
     Otherwise, stage all files and create the initial commit:
     ```bash
@@ -265,10 +270,13 @@ Follow these steps exactly:
     ```
 
     Check if a remote exists (`git remote get-url origin 2>/dev/null`).
-    If yes, push:
-    ```bash
-    git push -u origin main
-    ```
+    - If the remote is the template repo (`unwita-insights/unwita-frontend-template`)
+      → remove it: `git remote remove origin`. Do NOT push to the template repo.
+    - If a valid remote exists → push:
+      ```bash
+      git push -u origin main
+      ```
+    - If no remote → skip push. The user can add one later.
 
 10. **Print summary**
 
