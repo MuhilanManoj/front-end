@@ -21,33 +21,40 @@ Follow these steps exactly:
 
 1. **Gather user inputs**
 
-   Collect inputs in two rounds. Use the `AskUserQuestion` tool for structured choices
-   and plain text prompts for free-text values.
+   Use the `AskUserQuestion` tool for ALL inputs. Never use plain text prompts.
+   Collect in two rounds (max 4 questions per AskUserQuestion call).
 
-   **Round 1 — Free-text inputs (plain text prompt):**
-   Ask the user for these values in a single message. Show defaults clearly:
-   ```
-   Please provide the following (leave blank to accept defaults):
+   **Round 1 — Use AskUserQuestion with these 4 questions:**
 
-   • App name (default: My App):
-   • App tagline (default: Your tagline here):
-   • Company name (default: Your Company):
-   ```
+   Question 1 — header: "App name", question: "What should your app be called?"
+   - Option 1: label: "My App", description: "Keep the default name. You can change it later in src/config/app.ts."
+   - Option 2: label: "My Dashboard", description: "Common name for dashboard-style apps."
+   (User can also pick "Other" to type a custom name)
 
-   **Round 2 — Structured choices (use AskUserQuestion tool):**
-   Ask these using the `AskUserQuestion` tool with proper options:
+   Question 2 — header: "Tagline", question: "What is your app's tagline?"
+   - Option 1: label: "Your tagline here", description: "Placeholder — change it later."
+   - Option 2: label: "A modern web application", description: "Generic professional tagline."
+   (User can also pick "Other" to type a custom tagline)
 
-   Question 1 — header: "Supabase", question: "Do you have Supabase credentials ready?"
+   Question 3 — header: "Company", question: "What is your company name?"
+   - Option 1: label: "Your Company", description: "Placeholder — shown in the footer."
+   - Option 2: label: "Leave blank", description: "No company name in the footer."
+   (User can also pick "Other" to type a custom company name)
+
+   Question 4 — header: "Supabase", question: "Do you have Supabase credentials ready?"
    - Option 1: label: "No, skip for now", description: "Auth runs in bypass mode (VITE_BYPASS_AUTH=true). You can add credentials later."
-   - Option 2: label: "Yes, I have them", description: "You'll provide your Supabase project URL and anon key."
+   - Option 2: label: "Yes, I have them", description: "You'll provide your Supabase project URL and anon key next."
 
-   Question 2 — header: "API URL", question: "Which API base URL should be used?"
+   **Round 2 — Use AskUserQuestion with 1 question:**
+
+   Question 1 — header: "API URL", question: "Which API base URL should be used?"
    - Option 1: label: "http://localhost:8000 (Recommended)", description: "Default local backend URL. Change later in .env if needed."
-   - Option 2: label: "Custom URL", description: "You'll provide your own backend API URL."
+   - Option 2: label: "Custom URL", description: "You'll type your own backend API URL."
 
    **After Round 2:**
-   - If user chose "Yes" for Supabase → ask for Supabase project URL and anon key (plain text).
-   - If user chose "Custom URL" for API → ask for the URL (plain text).
+   - If user chose "Yes" for Supabase → use AskUserQuestion or plain text to collect
+     Supabase project URL and anon key.
+   - If user chose "Custom URL" for API → ask for the URL.
 
    Notes:
    - Do NOT ask about Cloudflare deployment here. That comes after the build (Step 7).
