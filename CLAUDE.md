@@ -100,8 +100,12 @@ Full setup flow documentation is in [`SETUP_GUIDE.md`](SETUP_GUIDE.md).
 ## Project Setup Automation — MANDATORY
 
 **CRITICAL RULE: The setup procedure lives ONLY in `.claude/skills/setup/SKILL.md`.
-You MUST read that file and follow it step-by-step. NEVER improvise setup steps,
-NEVER skip steps, and NEVER invent your own setup flow based on this CLAUDE.md.**
+You MUST read that file and follow ALL steps (1 through 10). NEVER improvise setup
+steps, NEVER skip steps, and NEVER stop early after the build passes.**
+
+**This is a 10-step process. You are NOT done after the build. Steps 7–10 include
+Cloudflare deployment, README/CLAUDE.md cleanup, git commit, and the final summary.
+You MUST complete every step or explicitly tell the user why you stopped.**
 
 **Trigger phrases** — if the user's message matches ANY of these patterns, run setup:
 - "set up this project" / "setup this project" / "setup" / `/setup`
@@ -120,13 +124,17 @@ NEVER skip steps, and NEVER invent your own setup flow based on this CLAUDE.md.*
    git clone <url> .
    ```
 2. Read the file `.claude/skills/setup/SKILL.md` (relative to the project root).
-3. Follow every step in that file exactly as written, in order. Do NOT skip any step.
+3. Follow every step in that file exactly as written, in order, from Step 1 through
+   Step 10. Do NOT skip any step. Do NOT stop after the build passes — the build
+   is Step 6 out of 10.
 
 **What NOT to do:**
 - Do NOT make up your own setup steps from memory or from this CLAUDE.md
+- Do NOT stop after the build — you MUST continue through Steps 7–10
 - Do NOT partially set up the project — follow the SKILL.md from start to finish
-- Do NOT remove `.git` or reinitialize the repo — the template's git history is fine to keep
-  (setup will create a proper initial commit at the end)
+- Do NOT remove `.git` or reinitialize the repo — the template's git history is fine
+  to keep (setup will create a proper initial commit at Step 9)
+- Do NOT print your own summary format — use the exact format from Step 10
 
 For one-off redeployment after code changes, run `/deploy`.
 
