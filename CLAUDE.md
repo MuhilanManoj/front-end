@@ -97,33 +97,36 @@ Install these on demand using Claude Code skills:
 Template files and manual install instructions live in `_addons/`.
 Full setup flow documentation is in [`SETUP_GUIDE.md`](SETUP_GUIDE.md).
 
-## Project Setup Automation — MANDATORY SKILL INVOCATION
+## Project Setup Automation — MANDATORY
 
-**CRITICAL RULE: You MUST invoke the `/setup` skill (via the Skill tool) for ANY of
-the following user requests. NEVER perform setup steps manually by following instructions
-in this file. The `/setup` skill contains the full, authoritative setup procedure.**
+**CRITICAL RULE: The setup procedure lives ONLY in `.claude/skills/setup/SKILL.md`.
+You MUST read that file and follow it step-by-step. NEVER improvise setup steps,
+NEVER skip steps, and NEVER invent your own setup flow based on this CLAUDE.md.**
 
-**Trigger phrases** — if the user's message matches ANY of these patterns, invoke `/setup`:
-- "set up this project" / "setup this project" / "setup"
+**Trigger phrases** — if the user's message matches ANY of these patterns, run setup:
+- "set up this project" / "setup this project" / "setup" / `/setup`
 - "configure this template" / "configure this project"
 - "clone this template and set up" / "clone and set up"
 - Any message containing the template repo URL AND words like "set up", "setup",
   "configure", "initialize", "init", "start", "get started", "bootstrap"
 - "use this template" / "start from this template"
-- `/setup`
+- "I just cloned the template" / "what do I do next" (in context of fresh clone)
+- "help me start a new project with this"
+- "build an app using this template" / "make this ready for my project"
 
 **What to do when triggered:**
 1. If the user provides a clone URL and the repo isn't cloned yet, clone it first:
    ```bash
    git clone <url> .
    ```
-2. Then IMMEDIATELY invoke the `/setup` skill using the Skill tool. Do NOT manually
-   read or follow the steps — the skill handles everything.
+2. Read the file `.claude/skills/setup/SKILL.md` (relative to the project root).
+3. Follow every step in that file exactly as written, in order. Do NOT skip any step.
 
 **What NOT to do:**
-- Do NOT read the SKILL.md and execute steps yourself — use the Skill tool
-- Do NOT skip the skill because you "already know the steps" from this file
-- Do NOT partially set up the project and then invoke the skill
+- Do NOT make up your own setup steps from memory or from this CLAUDE.md
+- Do NOT partially set up the project — follow the SKILL.md from start to finish
+- Do NOT remove `.git` or reinitialize the repo — the template's git history is fine to keep
+  (setup will create a proper initial commit at the end)
 
 For one-off redeployment after code changes, run `/deploy`.
 
