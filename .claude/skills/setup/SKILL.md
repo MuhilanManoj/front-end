@@ -159,12 +159,38 @@ Follow these steps exactly:
      git remote add origin <user-provided-url>
      ```
 
-   **c. Install wrangler** if not present:
+   **c. Create `wrangler.toml`** in the project root. This is the single source of truth
+   for Cloudflare Pages configuration — build command, output dir, and env vars are all
+   in this file. Cloudflare reads it automatically when connected via Git.
+
+   Write the file with the user's values. Only include env vars the user actually provided
+   (skip placeholders). Do NOT include `VITE_BYPASS_AUTH=true` — the app throws a
+   security error if bypass auth is enabled in production.
+
+   ```toml
+   name = "<project-name>"
+   pages_build_output_dir = "./dist"
+   compatibility_date = "2025-01-01"
+
+   [vars]
+   VITE_API_BASE_URL = "<user's API URL>"
+   ```
+
+   If the user provided Supabase credentials, add them under `[vars]`:
+   ```toml
+   VITE_SUPABASE_URL = "<user's Supabase URL>"
+   VITE_SUPABASE_ANON_KEY = "<user's anon key>"
+   ```
+
+   Note: `wrangler.toml` does NOT contain the build command. Cloudflare auto-detects
+   `npm run build` for Vite projects. If needed, the user can set it in the dashboard.
+
+   **d. Install wrangler** if not present:
    ```bash
    npm install --save-dev wrangler
    ```
 
-   **d. Check wrangler authentication:**
+   **e. Check wrangler authentication:**
    ```bash
    npx wrangler whoami
    ```
@@ -172,52 +198,35 @@ Follow these steps exactly:
    (this opens a browser OAuth flow — Claude cannot do this automatically).
    Wait for the user to confirm they are logged in, then re-check.
 
-   **e. Create the Cloudflare Pages project:**
-   ```bash
-   npx wrangler pages project create <project-name> --production-branch main
-   ```
-   If this errors because the project already exists, that is fine — proceed.
-
    **f. Deploy:**
    ```bash
-   npx wrangler pages deploy dist --project-name <project-name>
+   npx wrangler pages deploy
    ```
+   No `--project-name` or `dist` path needed — wrangler reads them from `wrangler.toml`.
    Capture the deployment URL from the output.
 
-   **g. Set environment variables in Cloudflare** so Cloudflare-triggered builds work.
-   VITE_* vars are compile-time — they must be set in Cloudflare for auto-deploy builds.
-   Only set vars the user actually provided (skip placeholders).
-   Pipe values to avoid interactive prompts:
-   ```bash
-   echo "<value>" | npx wrangler pages secret put VITE_API_BASE_URL --project-name <project-name>
+   **g. Guide the user to connect GitHub in Cloudflare dashboard.**
+   Claude CANNOT do this step — it requires browser OAuth. Print the instructions,
+   then ask the user to confirm once done.
+
+   Print these instructions:
    ```
-
-   If the user provided Supabase credentials:
-   ```bash
-   echo "<value>" | npx wrangler pages secret put VITE_SUPABASE_URL --project-name <project-name>
-   echo "<value>" | npx wrangler pages secret put VITE_SUPABASE_ANON_KEY --project-name <project-name>
-   ```
-
-   Do NOT set `VITE_BYPASS_AUTH=true` in Cloudflare — the app throws a security
-   error if bypass auth is enabled in production. Auth bypass is for local dev only.
-
-   **h. Print auto-deploy instructions.** Claude CANNOT do this step — it requires
-   browser OAuth in the Cloudflare dashboard. Print instructions and **immediately
-   move on to Step 8** — do NOT wait, do NOT churn:
-
-   ```
-   To enable auto-deploy on every push (one-time, ~2 minutes):
+   Last step — connect your GitHub repo for auto-deploy (one-time, ~2 minutes):
 
    1. Go to https://dash.cloudflare.com → Pages → <project-name>
    2. Settings → Builds & deployments → Connect to Git
    3. Select your GitHub repo
-   4. Production branch: main (already set)
-   5. Build command / output dir: auto-detected for Vite (verify after connecting)
-   6. Save — every push to main will now auto-deploy
+   4. Everything is pre-configured via wrangler.toml — just save
 
-   Environment variables are already configured.
-   For manual deploys anytime: /deploy
+   Let me know once you've connected it!
    ```
+
+   Then use `AskUserQuestion`:
+
+   Question — header: "Connected?", question: "Have you connected your GitHub repo in the Cloudflare dashboard?"
+   - Option 1: label: "Yes, it's connected", description: "Auto-deploy is set up. Every push to main will deploy automatically."
+
+   Wait for the user to confirm, then proceed to Step 8.
 
 8. **Clean up template artifacts**
 

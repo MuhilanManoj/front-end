@@ -21,11 +21,7 @@ Follow these steps exactly:
    If the build fails, show the error to the user and stop. Do NOT attempt deployment
    with a broken build.
 
-2. **Get the Cloudflare Pages project name**
-
-   Ask the user for their Cloudflare Pages project name (e.g. `my-app`).
-
-3. **Ensure wrangler is installed**
+2. **Ensure wrangler is installed**
 
    ```bash
    npx wrangler --version
@@ -36,7 +32,7 @@ Follow these steps exactly:
    npm install --save-dev wrangler
    ```
 
-4. **Check authentication**
+3. **Check authentication**
 
    ```bash
    npx wrangler whoami
@@ -46,8 +42,14 @@ Follow these steps exactly:
    (this opens a browser OAuth flow — Claude cannot do this automatically).
    Wait for the user to confirm they are logged in, then re-check.
 
-5. **Deploy**
+4. **Check for wrangler.toml**
 
+   If `wrangler.toml` exists in the project root, deploy reads config from it:
+   ```bash
+   npx wrangler pages deploy
+   ```
+
+   If `wrangler.toml` does NOT exist, ask the user for the project name and deploy:
    ```bash
    npx wrangler pages deploy dist --project-name <project-name>
    ```
@@ -58,7 +60,7 @@ Follow these steps exactly:
    ```
    Then retry the deploy command.
 
-6. **Print the live URL**
+5. **Print the live URL**
 
    Capture the deployment URL from the wrangler output and display it:
 
@@ -67,12 +69,4 @@ Follow these steps exactly:
 
      Project:  <project-name>
      URL:      <live URL from wrangler output>
-   ```
-
-   If the user doesn't have auto-deploy set up yet, suggest it:
-   ```
-   Tip: Want auto-deploy on every push? Run /setup and choose a Cloudflare
-   deployment option, or set it up manually:
-     - Cloudflare Dashboard: Pages → <project> → Settings → Connect GitHub repo
-     - GitHub Actions: Add a deploy workflow (see /setup for details)
    ```
