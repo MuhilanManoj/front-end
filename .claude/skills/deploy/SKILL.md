@@ -1,15 +1,16 @@
 ---
 description: Build and deploy (or redeploy) the app to Cloudflare Pages
 disable-model-invocation: false
+user-invocable: true
 ---
 
-Build and deploy the app to Cloudflare Pages. This is for manual/one-off deploys.
-If the user wants auto-deploy on every push, point them to `/setup` which offers
-both Cloudflare Dashboard Git Integration and GitHub Actions options.
+Build and deploy the app to Cloudflare Pages by pushing to GitHub.
+The project is connected via Cloudflare Git integration — every push to `main`
+triggers an automatic build and deploy.
 
 Follow these steps exactly:
 
-1. **Build the app**
+1. **Build the app locally first**
 
    Run the production build with `VITE_BYPASS_AUTH` disabled (the app throws a
    security error if bypass auth is enabled in production):
@@ -18,55 +19,35 @@ Follow these steps exactly:
    VITE_BYPASS_AUTH=false npm run build
    ```
 
-   If the build fails, show the error to the user and stop. Do NOT attempt deployment
-   with a broken build.
+   If the build fails, show the error to the user and stop. Do NOT push broken code.
 
-2. **Ensure wrangler is installed**
-
-   ```bash
-   npx wrangler --version
-   ```
-
-   If wrangler is not available, install it:
-   ```bash
-   npm install --save-dev wrangler
-   ```
-
-3. **Check authentication**
+2. **Run typecheck**
 
    ```bash
-   npx wrangler whoami
+   npm run typecheck
    ```
 
-   If not authenticated, tell the user to run `npx wrangler login` in their terminal
-   (this opens a browser OAuth flow — Claude cannot do this automatically).
-   Wait for the user to confirm they are logged in, then re-check.
+   If typecheck fails, show the error and stop.
 
-4. **Check for wrangler.toml**
+3. **Commit and push**
 
-   If `wrangler.toml` exists in the project root, deploy reads config from it:
    ```bash
-   npx wrangler pages deploy
+   git add -A
+   git commit -m "deploy: update production build"
+   git push origin main
    ```
 
-   If `wrangler.toml` does NOT exist, ask the user for the project name and deploy:
-   ```bash
-   npx wrangler pages deploy dist --project-name <project-name>
-   ```
+   Cloudflare auto-deploys on every push to `main`. The build command and output
+   directory are configured in `wrangler.toml`.
 
-   If deployment fails with "project not found", create the project first:
-   ```bash
-   npx wrangler pages project create <project-name> --production-branch main
-   ```
-   Then retry the deploy command.
-
-5. **Print the live URL**
-
-   Capture the deployment URL from the wrangler output and display it:
+4. **Print the live URL**
 
    ```
    Deployed successfully!
 
-     Project:  <project-name>
-     URL:      <live URL from wrangler output>
+     Project:  <project-name from wrangler.toml>
+     URL:      https://<project-name>.pages.dev
+
+   Cloudflare is building and deploying now. It usually takes 1-2 minutes.
+   Check status: https://dash.cloudflare.com → Workers & Pages → <project-name> → Deployments
    ```
