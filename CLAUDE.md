@@ -97,35 +97,33 @@ Install these on demand using Claude Code skills:
 Template files and manual install instructions live in `_addons/`.
 Full setup flow documentation is in [`SETUP_GUIDE.md`](SETUP_GUIDE.md).
 
-## Project Setup Automation
+## Project Setup Automation — MANDATORY SKILL INVOCATION
 
-When a user says "set up this project", "configure this template", or runs `/setup`,
-follow this sequence:
+**CRITICAL RULE: You MUST invoke the `/setup` skill (via the Skill tool) for ANY of
+the following user requests. NEVER perform setup steps manually by following instructions
+in this file. The `/setup` skill contains the full, authoritative setup procedure.**
 
-1. **Ask** for: app name, tagline, company name, Supabase URL (optional),
-   Supabase anon key (optional), API base URL (default `http://localhost:8000`).
-   Do NOT ask about Cloudflare here — that comes after the build.
-2. Run `npm install`.
-3. Read `.env.example`, substitute the user's values, write the result to `.env`.
-   If no Supabase creds provided, set `VITE_BYPASS_AUTH=true`.
-4. Edit `src/config/app.ts` — set `name`, `tagline`, `company` in `APP_CONFIG`.
-5. Edit `index.html` — update `<title>` and `<meta name="description">`.
-6. Run `npm run typecheck && npm run build` — stop if either fails.
-7. After build passes, **ask**: "Would you like to deploy to Cloudflare Pages?"
-   If yes, a GitHub repo is **required** — check for a remote, and if missing,
-   create one via `gh repo create` or accept an existing URL.
-   Then present two auto-deploy options and let the user choose:
-   - **Option A — Cloudflare Dashboard**: Initial deploy via wrangler, then guide
-     user to connect GitHub repo in Cloudflare dashboard for auto-deploy.
-   - **Option B — GitHub Actions**: User creates a Cloudflare API token, Claude adds
-     it as a GitHub secret via `gh`, creates `.github/workflows/deploy.yml`, and
-     every push to `main` auto-deploys.
-   - Claude recommends an option based on user context (simplicity vs CI control).
-   - Both options do an initial `wrangler pages deploy dist` for a live URL.
-8. Clean up template artifacts (update README.md and CLAUDE.md to be project-specific).
-9. Create initial commit and push if a remote exists.
-10. Print a summary with all configured values, live URL, auto-deploy status,
-    and next-step suggestions.
+**Trigger phrases** — if the user's message matches ANY of these patterns, invoke `/setup`:
+- "set up this project" / "setup this project" / "setup"
+- "configure this template" / "configure this project"
+- "clone this template and set up" / "clone and set up"
+- Any message containing the template repo URL AND words like "set up", "setup",
+  "configure", "initialize", "init", "start", "get started", "bootstrap"
+- "use this template" / "start from this template"
+- `/setup`
+
+**What to do when triggered:**
+1. If the user provides a clone URL and the repo isn't cloned yet, clone it first:
+   ```bash
+   git clone <url> .
+   ```
+2. Then IMMEDIATELY invoke the `/setup` skill using the Skill tool. Do NOT manually
+   read or follow the steps — the skill handles everything.
+
+**What NOT to do:**
+- Do NOT read the SKILL.md and execute steps yourself — use the Skill tool
+- Do NOT skip the skill because you "already know the steps" from this file
+- Do NOT partially set up the project and then invoke the skill
 
 For one-off redeployment after code changes, run `/deploy`.
 

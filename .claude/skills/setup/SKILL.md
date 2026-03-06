@@ -1,18 +1,21 @@
 ---
-description: Configure this template project — branding, env vars, install deps, and optionally deploy to Cloudflare Pages
+description: "Configure this template project — branding, env vars, install deps, and optionally deploy to Cloudflare Pages. MUST be invoked for any setup/configure/clone+setup/bootstrap request."
 disable-model-invocation: false
+user-invocable: true
 ---
 
-Configure this template project. The template must already be cloned into the current
-directory (package.json must exist). If the folder is empty, tell the user to clone
-the template first:
+Configure this template project.
 
-```
-git clone https://github.com/unwita-insights/unwita-frontend-template.git .
-```
+**Step 0 — Ensure the template is cloned**
 
-Or they can tell you: "Clone this template: <url>" and you clone it for them.
-After cloning, proceed with the steps below.
+Check if `package.json` exists in the current directory.
+
+- **If it exists** → the template is already cloned. Proceed to Step 1.
+- **If it does NOT exist** → clone the template first:
+  ```bash
+  git clone https://github.com/unwita-insights/unwita-frontend-template.git .
+  ```
+  Then proceed to Step 1.
 
 Follow these steps exactly:
 
