@@ -17,24 +17,33 @@ Before starting, make sure you have:
 
 ---
 
-## The Full Setup Flow
 
-### Step 1 — Start from an empty project folder
+## How to Start
 
-Create a new folder or open an existing empty repo in your terminal.
+### If using Claude Code (recommended):
 
-| What happens | Automated | You provide |
-|---|---|---|
-| Template files pulled into your project | Yes | Template repo URL (or accept default) |
-| Template git history removed | Yes | — |
-| Fresh `git init` | Yes | — |
-
-**Manual alternative:** Clone the template yourself:
 ```bash
-git clone https://github.com/unwita-insights/unwita-frontend-template.git my-app
-cd my-app
-rm -rf .git && git init
+# 1. Create a new folder and open Claude Code
+mkdir my-app && cd my-app
+claude
+
+# 2. Tell Claude:
+#    "Clone this template and set up my project:
+#     https://github.com/unwita-insights/unwita-frontend-template.git"
 ```
+
+Claude will clone the template, remove the template's git history, reinitialize git,
+and then run the `/setup` flow — all from that one message.
+
+### If setting up manually (no AI):
+
+Follow the steps in [`_addons/setup/RECIPE.md`](_addons/setup/RECIPE.md).
+
+---
+
+## The Full Setup Flow (what `/setup` does)
+
+### Step 1 — Configure your project
 
 ---
 

@@ -91,7 +91,7 @@ Install these on demand using Claude Code skills:
 | `/add-feature-flags` | Feature flag support via `flagged` |
 | `/add-recharts` | Chart components via `recharts` |
 | `/add-openapi` | OpenAPI client code generation (`openapi-generator-cli`) |
-| `/setup` | Full project setup: pull template, branding, env, deps, optional Cloudflare Pages deploy |
+| `/setup` | Project setup: branding, env, deps, build, optional Cloudflare Pages deploy |
 | `/deploy` | Build and deploy (or redeploy) to Cloudflare Pages |
 
 Template files and manual install instructions live in `_addons/`.
@@ -102,21 +102,16 @@ Full setup flow documentation is in [`SETUP_GUIDE.md`](SETUP_GUIDE.md).
 When a user says "set up this project", "configure this template", or runs `/setup`,
 follow this sequence:
 
-1. **Detect** whether the template is already present (check for `package.json`).
-   - If missing, **pull the template**: ask for the template repo URL, clone it,
-     move files into the current directory, remove template `.git`, re-init git.
-     Do NOT ask for GitHub remote here — that's handled in step 8 if needed.
-   - If present, skip to step 2.
-2. **Ask** for: app name, tagline, company name, Supabase URL (optional),
+1. **Ask** for: app name, tagline, company name, Supabase URL (optional),
    Supabase anon key (optional), API base URL (default `http://localhost:8000`).
    Do NOT ask about Cloudflare here — that comes after the build.
-3. Run `npm install`.
-4. Read `.env.example`, substitute the user's values, write the result to `.env`.
+2. Run `npm install`.
+3. Read `.env.example`, substitute the user's values, write the result to `.env`.
    If no Supabase creds provided, set `VITE_BYPASS_AUTH=true`.
-5. Edit `src/config/app.ts` — set `name`, `tagline`, `company` in `APP_CONFIG`.
-6. Edit `index.html` — update `<title>` and `<meta name="description">`.
-7. Run `npm run typecheck && npm run build` — stop if either fails.
-8. After build passes, **ask**: "Would you like to deploy to Cloudflare Pages?"
+4. Edit `src/config/app.ts` — set `name`, `tagline`, `company` in `APP_CONFIG`.
+5. Edit `index.html` — update `<title>` and `<meta name="description">`.
+6. Run `npm run typecheck && npm run build` — stop if either fails.
+7. After build passes, **ask**: "Would you like to deploy to Cloudflare Pages?"
    If yes, a GitHub repo is **required** — check for a remote, and if missing,
    create one via `gh repo create` or accept an existing URL.
    Then present two auto-deploy options and let the user choose:
@@ -127,7 +122,8 @@ follow this sequence:
      every push to `main` auto-deploys.
    - Claude recommends an option based on user context (simplicity vs CI control).
    - Both options do an initial `wrangler pages deploy dist` for a live URL.
-9. If git was initialized in step 1, create initial commit and optionally push.
+8. Clean up template artifacts (update README.md and CLAUDE.md to be project-specific).
+9. Create initial commit and push if a remote exists.
 10. Print a summary with all configured values, live URL, auto-deploy status,
     and next-step suggestions.
 

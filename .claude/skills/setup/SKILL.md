@@ -1,57 +1,22 @@
 ---
-description: Set up a new project from this template — pull template files, configure branding, env vars, install deps, and optionally deploy to Cloudflare Pages
+description: Configure this template project — branding, env vars, install deps, and optionally deploy to Cloudflare Pages
 disable-model-invocation: false
 ---
 
-Set up a new project from this frontend template. Follow these steps exactly:
+Configure this template project. The template must already be cloned into the current
+directory (package.json must exist). If the folder is empty, tell the user to clone
+the template first:
 
-1. **Detect whether the template is already present**
+```
+git clone https://github.com/unwita-insights/unwita-frontend-template.git .
+```
 
-   Check if `package.json` exists in the current working directory.
+Or they can tell you: "Clone this template: <url>" and you clone it for them.
+After cloning, proceed with the steps below.
 
-   - **If `package.json` exists** → the template is already here. Skip to Step 3.
-   - **If `package.json` does NOT exist** → the directory is empty (or has only `.git`).
-     Proceed to Step 2 to pull the template.
+Follow these steps exactly:
 
-2. **Pull the template into the current repo**
-
-   a. Ask the user for the template repository URL. Suggest the default:
-      `https://github.com/unwita-insights/unwita-frontend-template.git`
-
-   b. Clone the template into a temporary directory and move files into the project:
-      ```bash
-      git clone <template-repo-url> _template_tmp
-      ```
-
-   c. Move all template files (including hidden files, excluding `.git`) into the
-      current directory:
-      ```bash
-      shopt -s dotglob
-      mv _template_tmp/* _template_tmp/.* . 2>/dev/null
-      rmdir _template_tmp
-      ```
-      Note: The `2>/dev/null` suppresses harmless "cannot move '.' or '..'" errors.
-
-   d. Remove the template's `.git` directory so the project starts with a clean history:
-      ```bash
-      rm -rf .git/_template_tmp_git 2>/dev/null
-      ```
-      Wait — the clone's `.git` was inside `_template_tmp/`, which was moved. So remove
-      the template's git history that was moved in:
-      ```bash
-      rm -rf .git
-      ```
-
-   e. Re-initialize git:
-      ```bash
-      git init
-      ```
-      Do NOT ask for a GitHub remote URL here — that will be handled later in Step 9
-      if Cloudflare deployment is requested.
-
-   f. Confirm: "Template files pulled successfully. Setting up your project now..."
-
-3. **Gather user inputs**
+1. **Gather user inputs**
 
    Ask the user for all of these values in a single prompt. Show the defaults so they
    can press Enter to accept them:
@@ -72,13 +37,13 @@ Set up a new project from this frontend template. Follow these steps exactly:
    - Do NOT ask for `VITE_USE_MOCK_API`, `VITE_MOCK_API_URL`, or `VITE_BYPASS_AUTH` —
      these are dev toggles the user can change later.
 
-4. **Install dependencies**
+2. **Install dependencies**
 
    ```bash
    npm install
    ```
 
-5. **Create `.env` from `.env.example`**
+3. **Create `.env` from `.env.example`**
 
    - Read the contents of `.env.example`.
    - Substitute the user's values:
@@ -89,7 +54,7 @@ Set up a new project from this frontend template. Follow these steps exactly:
    - Write the result to `.env` (this file is in `.gitignore`, it will not be committed).
    - Do NOT use shell `cp` or `sed` — use the Read and Write tools directly.
 
-6. **Update branding in `src/config/app.ts`**
+4. **Update branding in `src/config/app.ts`**
 
    Edit the `APP_CONFIG` object to use the user's app name, tagline, and company:
 
@@ -101,14 +66,14 @@ Set up a new project from this frontend template. Follow these steps exactly:
    } as const;
    ```
 
-7. **Update HTML metadata in `index.html`**
+5. **Update HTML metadata in `index.html`**
 
    Two edits:
    - Replace `<title>My App</title>` with `<title><user app name></title>`
    - Replace `<meta name="description" content="Your app description here" />`
      with `<meta name="description" content="<user tagline>" />`
 
-8. **Verify the build**
+6. **Verify the build**
 
    ```bash
    npm run typecheck
@@ -118,13 +83,13 @@ Set up a new project from this frontend template. Follow these steps exactly:
    Both commands must pass with zero errors. If either fails, show the error to the
    user and stop. Do NOT proceed to the next steps.
 
-9. **Ask about Cloudflare deployment**
+7. **Ask about Cloudflare deployment**
 
    After the build passes, ask the user:
 
    > "Build passed! Would you like to deploy this to Cloudflare Pages?"
 
-   - If **No** → skip to Step 10.
+   - If **No** → skip to Step 8.
    - If **Yes** → ask for the Cloudflare project name (suggest kebab-case of the app
      name as default).
 
@@ -322,7 +287,7 @@ Set up a new project from this frontend template. Follow these steps exactly:
    h. Tell the user: "GitHub Actions will now auto-deploy on every push to `main`.
       The workflow also runs typecheck before deploying — broken code won't be deployed."
 
-10. **Clean up template artifacts**
+8. **Clean up template artifacts**
 
     Now that setup is complete, update template-specific files to be project-specific.
 
@@ -349,7 +314,7 @@ Set up a new project from this frontend template. Follow these steps exactly:
        - Keep everything else unchanged: Architecture, Project Structure,
          Key Customization Points, Code Standards, important-instruction-reminders
 
-11. **Initial commit and push**
+9. **Initial commit and push**
 
     Stage all files and create the initial commit:
     ```bash
@@ -365,7 +330,7 @@ Set up a new project from this frontend template. Follow these steps exactly:
     Note: If the user chose Option B for Cloudflare, this push will trigger the first
     GitHub Actions deploy automatically.
 
-12. **Print summary**
+10. **Print summary**
 
     Display a formatted summary:
 

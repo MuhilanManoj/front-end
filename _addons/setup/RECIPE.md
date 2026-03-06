@@ -6,15 +6,11 @@ For Claude Code users: run `/setup` instead — it automates all of this.
 
 ---
 
-## 1. Pull the template (if starting from an empty repo)
-
-Skip this step if you already have the template files.
+## 1. Clone the template
 
 ```bash
-git clone https://github.com/unwita-insights/unwita-frontend-template.git _template_tmp
-shopt -s dotglob
-mv _template_tmp/* _template_tmp/.* . 2>/dev/null
-rmdir _template_tmp
+git clone https://github.com/unwita-insights/unwita-frontend-template.git my-app
+cd my-app
 rm -rf .git
 git init
 ```

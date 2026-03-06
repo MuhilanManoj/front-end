@@ -10,16 +10,12 @@ install in one command.
 
 ## Quick Start
 
-**Automated (recommended):** Open your project folder in [Claude Code](https://claude.com/claude-code) and run:
+**Automated (recommended):** Create a new folder, open [Claude Code](https://claude.com/claude-code), and tell Claude:
 
-```
-/setup
-```
+> "Clone this template and set up my project: https://github.com/unwita-insights/unwita-frontend-template.git"
 
-Works from an **empty repo** or an existing clone of this template.
-
-Claude will pull the template (if needed), ask for your app name, Supabase credentials,
-and API URL — then install deps, configure env, brand the app, and verify the build.
+Claude will clone the template, ask for your app name, Supabase credentials, and
+API URL — then install deps, configure env, brand the app, and verify the build.
 After the build passes, Claude asks if you want to deploy to Cloudflare Pages and
 sets up auto-deploy on every push (via Cloudflare Dashboard or GitHub Actions).
 
