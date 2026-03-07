@@ -228,7 +228,33 @@ Follow these steps exactly:
    Question — header: "Deployed?", question: "Have you connected your repo and deployed in the Cloudflare dashboard?"
    - Option 1: label: "Yes, it's deployed", description: "Auto-deploy is set up. Every push to main will deploy automatically."
 
-   Wait for the user to confirm, then proceed to Step 9 (skip commit — already done).
+   Wait for the user to confirm, then push env vars from `.env` as encrypted secrets
+   to Cloudflare Pages so sensitive values are never exposed in `wrangler.toml`:
+
+   ```bash
+   node -e "
+     const fs = require('fs');
+     const skip = new Set(['VITE_BYPASS_AUTH']);
+     const env = fs.readFileSync('.env', 'utf8');
+     const obj = {};
+     env.split('\n').forEach(line => {
+       const t = line.trim();
+       if (!t || t.startsWith('#')) return;
+       const eq = t.indexOf('=');
+       if (eq === -1) return;
+       const k = t.slice(0, eq).trim();
+       const v = t.slice(eq + 1).trim();
+       if (skip.has(k) || !v || v.includes('your-')) return;
+       obj[k] = v;
+     });
+     process.stdout.write(JSON.stringify(obj));
+   " | npx wrangler pages secret bulk --project-name <project-name>
+   ```
+
+   - If wrangler reports an error (e.g. not authenticated), show it to the user
+     but continue — secrets can be set later by running `/deploy`.
+
+   Then proceed to Step 9 (skip commit — already done).
    Go directly to Step 10 (print summary).
 
 8. **Clean up template artifacts**
