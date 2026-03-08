@@ -103,18 +103,12 @@ Follow these steps exactly:
    npm run typecheck
    ```
 
-   For the production build, `VITE_BYPASS_AUTH` must NOT be `true` — the app throws
-   a security error if bypass is enabled in production. Run the build with it disabled:
-
    ```bash
-   VITE_BYPASS_AUTH=false npm run build
+   npm run build
    ```
 
    Both commands must pass with zero errors. If either fails, show the error to the
    user and stop. Do NOT proceed to the next steps.
-
-   Note: This only affects the build output. The local `.env` still has
-   `VITE_BYPASS_AUTH=true` for `npm run dev` if the user skipped Supabase.
 
 7. **Deploy to Cloudflare Pages**
 
@@ -165,8 +159,8 @@ Follow these steps exactly:
    directory and environment variables. Cloudflare reads it when connected via Git.
 
    Write the file with the user's values. Only include env vars the user actually provided
-   (skip placeholders). Do NOT include `VITE_BYPASS_AUTH=true` — the app throws a
-   security error if bypass auth is enabled in production.
+   (skip placeholders). Do NOT include `VITE_BYPASS_AUTH` in `[vars]` — it will be
+   synced automatically via secret bulk from `.env`.
 
    **IMPORTANT:** Do NOT add a `[build]` section — Cloudflare Pages does not support it
    in `wrangler.toml` and will reject the config. The build command is set in the dashboard.
@@ -234,7 +228,7 @@ Follow these steps exactly:
    ```bash
    node -e "
      const fs = require('fs');
-     const skip = new Set(['VITE_BYPASS_AUTH']);
+     const skip = new Set([]);
      const env = fs.readFileSync('.env', 'utf8');
      const obj = {};
      env.split('\n').forEach(line => {

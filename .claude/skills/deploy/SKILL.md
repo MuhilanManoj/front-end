@@ -12,11 +12,10 @@ Follow these steps exactly:
 
 1. **Build the app locally first**
 
-   Run the production build with `VITE_BYPASS_AUTH` disabled (the app throws a
-   security error if bypass auth is enabled in production):
+   Run the production build:
 
    ```bash
-   VITE_BYPASS_AUTH=false npm run build
+   npm run build
    ```
 
    If the build fails, show the error to the user and stop. Do NOT push broken code.
@@ -39,7 +38,7 @@ Follow these steps exactly:
    ```bash
    node -e "
      const fs = require('fs');
-     const skip = new Set(['VITE_BYPASS_AUTH']);
+     const skip = new Set([]);
      const env = fs.readFileSync('.env', 'utf8');
      const obj = {};
      env.split('\n').forEach(line => {
