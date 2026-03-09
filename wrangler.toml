@@ -1,0 +1,6 @@
+name = "my-app"
+pages_build_output_dir = "./dist"
+compatibility_date = "2025-01-01"
+
+[vars]
+VITE_API_BASE_URL = "http://localhost:8000"
